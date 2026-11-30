@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Inspired by the Green Dome: a bulbous ribbed dome, crescent finial, drum with arched windows. A building only.
+       Colours are the site's own: night emerald tile (like the home hero), emerald dome, gold crescent and band. -->
+  <defs>
+    <linearGradient id="tile" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#0E4A3A"/>
+      <stop offset="1" stop-color="#0A3329"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#D8B266" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#D8B266" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dome" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#8ADBB6"/>
+      <stop offset=".42" stop-color="#3F9C7A"/>
+      <stop offset="1" stop-color="#1D6B55"/>
+    </linearGradient>
+    <linearGradient id="drum" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#3F9C7A"/>
+      <stop offset="1" stop-color="#1D6B55"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <circle cx="32" cy="29" r="24" fill="url(#glow)"/>
+  <!-- finial: pole, two balls, upturned crescent -->
+  <rect x="31.35" y="7" width="1.3" height="8.5" fill="#D8B266"/>
+  <circle cx="32" cy="13" r="1.7" fill="#D8B266"/>
+  <circle cx="32" cy="9.6" r="1.2" fill="#D8B266"/>
+  <circle cx="32" cy="4.7" r="3" fill="#D8B266"/>
+  <circle cx="32" cy="3.2" r="2.6" fill="#0E4A3A"/>
+  <!-- dome -->
+  <path d="M18 40.5 C13.5 33 16.5 24 24 19.8 C28 17.6 31 16.4 32 14.6 C33 16.4 36 17.6 40 19.8 C47.5 24 50.5 33 46 40.5 Z" fill="url(#dome)"/>
+  <g stroke="#0E4A3A" stroke-opacity=".3" stroke-width="1" fill="none">
+    <path d="M32 14.6 C25.5 20 21.5 30 23.2 40.5"/>
+    <path d="M32 14.6 C29 21.5 27.6 31 28.2 40.5"/>
+    <path d="M32 14.6 V40.5"/>
+    <path d="M32 14.6 C35 21.5 36.4 31 35.8 40.5"/>
+    <path d="M32 14.6 C38.5 20 42.5 30 40.8 40.5"/>
+  </g>
+  <!-- gold band and drum with lit pointed-arch windows -->
+  <rect x="16" y="40" width="32" height="2.2" rx="1.1" fill="#D8B266"/>
+  <rect x="17.5" y="42.2" width="29" height="8.3" fill="url(#drum)"/>
+  <g fill="#F1E6CC">
+    <path d="M20 48.5 V45.3 Q21.5 43.2 23 45.3 V48.5 Z"/>
+    <path d="M26 48.5 V45.3 Q27.5 43.2 29 45.3 V48.5 Z"/>
+    <path d="M35 48.5 V45.3 Q36.5 43.2 38 45.3 V48.5 Z"/>
+    <path d="M41 48.5 V45.3 Q42.5 43.2 44 45.3 V48.5 Z"/>
+  </g>
+  <!-- stepped base -->
+  <rect x="14.5" y="50.5" width="35" height="3" fill="#2A7F63"/>
+  <rect x="11" y="53.5" width="42" height="3.5" rx="1.2" fill="#D8B266" fill-opacity=".85"/>
+</svg>

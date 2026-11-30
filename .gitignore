@@ -1,0 +1,17 @@
+node_modules
+dist
+# Book text extracted from the user's own copy. Do not publish until the publisher's written permission is in hand.
+content/*
+!content/README.md
+tools/ocr/out
+__pycache__
+
+
+tools/ocr/tessdata/
+tools/ocr/pages/
+tools/quran/*.txt
+tools/quran/quran-data.js
+
+tools/ai-review/in/
+tools/ai-review/out/
+tsconfig.tsbuildinfo
