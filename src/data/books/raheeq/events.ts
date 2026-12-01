@@ -688,7 +688,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "غزوة بدر الكبرى",
     "when": "١٧ رمضان ٢ هـ",
-    "age": 55,
+    "age": 54.5,
     "pages": [
       204,
       233
@@ -732,7 +732,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "بين بدر وأحد",
     "when": "٢–٣ هـ",
-    "age": 55.3,
+    "age": 55,
     "pages": [
       234,
       247
@@ -769,7 +769,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "غزوة أحد",
     "when": "شوال ٣ هـ",
-    "age": 56,
+    "age": 55.6,
     "pages": [
       248,
       289
@@ -814,7 +814,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "محن بعد أحد",
     "when": "٣–٤ هـ",
-    "age": 56.4,
+    "age": 56,
     "pages": [
       290,
       300
@@ -852,7 +852,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "الأحزاب (الخندق) وبنو قريظة",
     "when": "شوال–ذو القعدة ٥ هـ",
-    "age": 58,
+    "age": 57.6,
     "pages": [
       301,
       324
@@ -896,7 +896,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "بنو المصطلق وحديث الإفك",
     "when": "شعبان ٥ أو ٦ هـ",
-    "age": 58.6,
+    "age": 58.4,
     "pages": [
       325,
       336
@@ -932,7 +932,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "صلح الحديبية",
     "when": "ذو القعدة ٦ هـ",
-    "age": 59,
+    "age": 58.7,
     "pages": [
       337,
       348
@@ -974,7 +974,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "رسائل إلى الملوك",
     "when": "أواخر ٦ وبداية ٧ هـ",
-    "age": 59.4,
+    "age": 58.75,
     "pages": [
       349,
       361
@@ -1012,7 +1012,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "فتح خيبر",
     "when": "المحرم ٧ هـ",
-    "age": 60,
+    "age": 58.85,
     "pages": [
       362,
       379
@@ -1051,7 +1051,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "عمرة القضاء ومعركة مؤتة",
     "when": "ذو القعدة ٧ هـ · جمادى الأولى ٨ هـ",
-    "age": 61,
+    "age": 60.2,
     "pages": [
       380,
       393
@@ -1090,7 +1090,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "فتح مكة",
     "when": "رمضان ٨ هـ · ٦٣٠م",
-    "age": 61.5,
+    "age": 60.5,
     "pages": [
       394,
       412
@@ -1134,7 +1134,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "حنين والطائف",
     "when": "شوال ٨ هـ",
-    "age": 61.6,
+    "age": 60.6,
     "pages": [
       413,
       428
@@ -1177,7 +1177,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "غزوة تبوك",
     "when": "رجب ٩ هـ",
-    "age": 62,
+    "age": 61.3,
     "pages": [
       429,
       440
@@ -1216,7 +1216,7 @@ export const events: BookEvent[] = [
     "era": "madinah",
     "title": "عام الوفود وحجة الوداع",
     "when": "٩–١٠ هـ",
-    "age": 62.6,
+    "age": 61.8,
     "pages": [
       440,
       463

@@ -13,6 +13,14 @@ const forms: Record<string, string[]> = {
   "الهجري": ["الهجري", "الهجرية"],
 };
 
+/** Book pages where a glossary word means something else, so its first use is looked for further on:
+ *  «المهاجرين» for tribes moving out of Yemen (p17, p40) and for the Habasha migrants (p94, p350);
+ *  «غزوة» for Nebuchadnezzar's campaign (p28) and for the Quraysh march that became Uhud (p234). */
+const notHere: Record<string, number[]> = {
+  "المهاجرون": [17, 40, 94, 350],
+  "غزوة": [28, 234],
+};
+
 const marks = "[\\u064B-\\u0652\\u0670\\u0640]*";
 const strip = (s: string) => s.replace(/[ً-ْٰـ]/g, "");
 /** A word with any diacritics between its letters, so «سرية» also finds «سَرِيّة». */
@@ -32,7 +40,7 @@ export function findTerms(blocks: TextBlock[]) {
   const out = new Map<number, { part: number; term: string }[]>();
   for (const { term, re } of termRes) {
     found: for (let i = 0; i < blocks.length; i++) {
-      if (blocks[i].type !== "p") continue;
+      if (blocks[i].type !== "p" || notHere[term]?.includes(blocks[i].page)) continue;
       const parts = splitVerses(blocks[i].text);
       for (let k = 0; k < parts.length; k++) {
         if (parts[k].verse || !re.test(parts[k].text)) continue;

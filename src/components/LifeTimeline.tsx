@@ -21,6 +21,12 @@ const rows = [
   { era: "madinah", label: "العهد المدني", from: 53, to: 63, ticks: [53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63], hijri: true },
 ];
 
+/** Madinan ages are lunar and count from the arrival in Madinah (Rabi' I, 1 AH) at 53:
+ *  age = 52 + AH year + (month - 3) / 12, so the death (Rabi' I, 11 AH) is 63.
+ *  A tick names the hijri year running at that age; each year starts at Muharram, two months
+ *  before the age turns. */
+const hijriYear = (age: number) => Math.floor(age - 52 + 2 / 12);
+
 /** Width the layout is computed for; the strip is never narrower, so labels never overlap. */
 const W = 860;
 const LANE = 24;
@@ -81,7 +87,7 @@ export function LifeTimeline() {
                     {row.ticks.map((t) => (
                       <span key={t} className="num absolute text-[11px] leading-4 text-muted" style={{ top: lineY + 7, right: pos(t), transform: "translateX(50%)" }}>
                         {toArabicDigits(t)}
-                        {row.hijri && t > row.from && <span className="block text-[10px] text-gold-ink">{toArabicDigits(t - row.from)}هـ</span>}
+                        {row.hijri && t > row.from && <span className="block text-[10px] text-gold-ink">{toArabicDigits(hijriYear(t))}هـ</span>}
                       </span>
                     ))}
                     {placed.map((p) => {
