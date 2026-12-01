@@ -1,0 +1,12 @@
+// Cloudflare Workers, static assets only: no Worker script runs, so every request is a free static request.
+// Deploy steps and the book-text warning: DEPLOY.md
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "raheeq",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/",
+    // unknown paths such as /e/badr get index.html, and React Router shows the page
+    "not_found_handling": "single-page-application"
+  }
+}

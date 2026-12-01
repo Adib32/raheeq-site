@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cf:check": "npm run build && wrangler deploy --dry-run",
+    "cf:local": "wrangler dev",
+    "cf:deploy": "wrangler deploy"
   },
   "dependencies": {
     "lucide-react": "^1.83.0",
@@ -25,6 +28,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "wrangler": "4.170.0"
   }
 }

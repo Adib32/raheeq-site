@@ -1,0 +1,3 @@
+# Files in dist/ that Cloudflare Workers should not upload.
+# _redirects is for Netlify; on Workers, not_found_handling in wrangler.jsonc does the same job.
+_redirects

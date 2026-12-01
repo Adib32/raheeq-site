@@ -1,0 +1,125 @@
+# Deploying to Cloudflare Workers (static assets)
+
+The site is static files only, so no Worker script runs. Cloudflare's docs say static asset requests are free and unlimited.
+
+**Do not deploy the book text until the permission covers public publishing on the internet.** A build with `BOOK_TEXT=1` puts the whole book in `dist/`. Anyone can then copy it from the browser.
+
+## Files
+- `wrangler.jsonc`: Worker name `raheeq`. It serves `dist/` and sends unknown paths such as `/e/badr` to `index.html`.
+- `public/_headers`: security headers and a Content-Security-Policy that allows only this site and Google Fonts. Files in `/assets/` are cached for a year.
+- `public/.assetsignore`: keeps `_redirects` (meant for Netlify) out of the upload.
+- `public/theme.js`: the saved light or dark choice. It moved out of `index.html` so the policy can forbid inline scripts.
+
+## One time
+1. Make a Cloudflare account and turn on two-step sign-in (2FA). Turn it on for GitHub too.
+   The account's `workers.dev` subdomain shows in the site's address, so pick a neutral one.
+2. Sign in from this folder (it opens the browser):
+
+```powershell
+npx wrangler login
+```
+
+3. Optional: stop Wrangler's anonymous usage reports:
+
+```powershell
+npx wrangler telemetry disable
+```
+
+## Each deploy
+Build **one** of the two versions.
+
+The public version, without the book text:
+
+```powershell
+npm run build
+```
+
+The version with the book text, only once the permission is in hand:
+
+```powershell
+$env:BOOK_TEXT='1'; npm run build; Remove-Item Env:BOOK_TEXT
+```
+
+Check it without publishing. `cf:check` builds the public version again first, so for the book version run this instead:
+
+```powershell
+npx wrangler deploy --dry-run
+```
+
+Try it locally on Cloudflare's runtime at http://localhost:8787:
+
+```powershell
+npm run cf:local
+```
+
+Publish:
+
+```powershell
+npm run cf:deploy
+```
+
+Wrangler prints the address, `https://raheeq.<subdomain>.workers.dev`. You can add your own domain later in the Cloudflare dashboard.
+
+## العربية
+
+# النشر على Cloudflare Workers (ملفات ثابتة)
+
+الموقع كله ملفات ثابتة، فلا يعمل أي سكريبت Worker. وتقول وثائق Cloudflare إن طلبات الملفات الثابتة مجانية وبلا حد.
+
+**لا تنشر نص الكتاب قبل أن تشمل الموافقة النشر العام على الإنترنت.** البناء بـ `BOOK_TEXT=1` يضع الكتاب كاملاً في `dist/`، ويستطيع أي أحد بعدها نسخه من المتصفح.
+
+## الملفات
+- `wrangler.jsonc`: اسم الـ Worker هو `raheeq`. يقدّم `dist/`، ويرسل المسارات غير المعروفة مثل `/e/badr` إلى `index.html`.
+- `public/_headers`: ترويسات أمان، وسياسة محتوى (CSP) لا تسمح إلا بالموقع نفسه وخطوط Google. وملفات `/assets/` تُخزَّن سنة.
+- `public/.assetsignore`: يُبقي `_redirects` (وهو لـ Netlify) خارج الرفع.
+- `public/theme.js`: اختيار الوضع الفاتح أو الداكن المحفوظ. نُقل من `index.html` حتى تمنع السياسة السكريبتات المضمّنة.
+
+## مرة واحدة
+1. أنشئ حساب Cloudflare وفعّل التحقق بخطوتين (2FA)، وفعّله على GitHub أيضاً.
+   النطاق الفرعي `workers.dev` للحساب يظهر في عنوان الموقع، فاختر اسماً محايداً.
+2. سجّل الدخول من هذا المجلد (يفتح المتصفح):
+
+```powershell
+npx wrangler login
+```
+
+3. اختياري: أوقف تقارير الاستخدام المجهولة في Wrangler:
+
+```powershell
+npx wrangler telemetry disable
+```
+
+## كل نشر
+ابنِ **إحدى** النسختين.
+
+النسخة العامة، بلا نص الكتاب:
+
+```powershell
+npm run build
+```
+
+النسخة مع نص الكتاب، بعد أن تصل الموافقة فقط:
+
+```powershell
+$env:BOOK_TEXT='1'; npm run build; Remove-Item Env:BOOK_TEXT
+```
+
+افحصها بلا نشر. الأمر `cf:check` يبني النسخة العامة من جديد أولاً، فلنسخة الكتاب استعمل هذا بدلاً منه:
+
+```powershell
+npx wrangler deploy --dry-run
+```
+
+جرّبها على جهازك ببيئة Cloudflare على http://localhost:8787:
+
+```powershell
+npm run cf:local
+```
+
+انشر:
+
+```powershell
+npm run cf:deploy
+```
+
+يطبع Wrangler العنوان: `https://raheeq.<subdomain>.workers.dev`. ويمكنك إضافة دومين خاص لاحقاً من لوحة Cloudflare.
