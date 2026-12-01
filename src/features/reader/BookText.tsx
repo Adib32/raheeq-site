@@ -17,28 +17,68 @@ const bookRef = /^[\s.،]*[([]\s*(?:[0-9٠-٩]+\s*[:：]\s*[0-9٠-٩]+|[ء-ي ]{
 
 /** A footnote marker in the text, e.g. «(١)». */
 const noteMark = /\(([0-9٠-٩]{1,2})\)/g;
+/** The number(s) a footnote starts with: «(١)», or one note for two markers, «(٤، ٥)» or «(٦–٧)». */
+const noteHead = /\(([0-9٠-٩]{1,2})(?:\s*[–\-،,]\s*([0-9٠-٩]{1,2}))?\)/g;
+const toNum = (s: string) => Number(s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))));
+/** The numbers a note block holds: «(٤، ٥)» holds 4 and 5. */
+const noteNums = (text: string) =>
+  [...text.matchAll(noteHead)].flatMap((m) => {
+    const a = toNum(m[1]), z = m[2] ? toNum(m[2]) : a;
+    return Array.from({ length: a < z && z < a + 6 ? z - a + 1 : 1 }, (_, k) => a + k);
+  });
 
-/** Footnote links for one section: which note block on a page holds note n, and the first block
- *  on that page that points to it. Markers start again from (١) on every page, as in the book.
- *  Only markers with a matching note on the same page become links, so text still being
- *  reviewed (garbled markers) simply stays plain. */
-/** `terms`: glossary words to mark at their first use (block → parts and terms), see gloss.ts. */
-interface Notes { at: Map<string, number>; from: Map<string, number>; terms: Map<number, { part: number; term: string }[]> }
+/** Footnote links for one section. Markers start again from (١) on every page, as in the book,
+ *  and a note sits at the foot of the page its marker is printed on. A paragraph that runs past
+ *  a page break keeps the page it starts on, so a marker may belong to the next page (or the one
+ *  after, past a map). Markers are read in order: a number that is not larger than the one before
+ *  means the next page has begun, and a marker whose page has no such note looks one or two pages
+ *  on. Neither may take a note from a marker printed on that page itself. A marker that repeats a
+ *  number while its page still has a note waiting is a misprint in the book and stays plain, as
+ *  does any marker without a note (text still being reviewed).
+ *  `link`: marker («block:part:offset») → note block; `from`: «note block:n» → first block that points to it.
+ *  `terms`: glossary words to mark at their first use (block → parts and terms), see gloss.ts. */
+interface Notes { link: Map<string, number>; from: Map<string, number>; terms: Map<number, { part: number; term: string }[]> }
 function findNotes(blocks: TextBlock[]): Notes {
-  const at = new Map<string, number>();
-  const from = new Map<string, number>();
+  const at = new Map<string, number>(); // «page:n» → note block
   blocks.forEach((b, i) => {
     if (b.type !== "note") return;
-    for (const m of b.text.matchAll(noteMark)) { const k = `${b.page}:${m[1]}`; if (!at.has(k)) at.set(k, i); }
+    for (const n of noteNums(b.text)) if (!at.has(`${b.page}:${n}`)) at.set(`${b.page}:${n}`, i);
   });
+  type Mark = { key: string; i: number; n: number; page: number | null; why: "same" | "moved" | "dup"; waiting: boolean };
+  const marks: Mark[] = [];
+  let page = -1, last = 0;
   blocks.forEach((b, i) => {
     if (b.type === "note") return;
-    for (const m of b.text.matchAll(noteMark)) {
-      const k = `${b.page}:${m[1]}`;
-      if (m.index! > 0 && at.has(k) && !from.has(k)) from.set(k, i);
-    }
+    if (b.page !== page) { page = b.page; last = 0; }
+    splitVerses(b.text).forEach((part, p) => {
+      if (part.verse) return;
+      for (const m of part.text.matchAll(noteMark)) {
+        if (p === 0 && m.index === 0) continue; // a «(١)» opening a paragraph is list numbering, not a footnote
+        const n = toNum(m[1]);
+        let q = page, why: Mark["why"] = "same";
+        if (n <= last) {
+          if (at.has(`${page + 1}:${n}`) && !at.has(`${page}:${last + 1}`)) { q = page + 1; why = "moved"; } else why = "dup";
+        } else if (!at.has(`${page}:${n}`)) {
+          const on = [page + 1, page + 2].find((x) => at.has(`${x}:${n}`));
+          if (on != null) { q = on; why = "moved"; }
+        }
+        page = q;
+        if (why !== "dup") last = n;
+        marks.push({ key: `${i}:${p}:${m.index}`, i, n, page: q, why, waiting: at.has(`${page}:${last + 1}`) });
+      }
+    });
   });
-  return { at, from, terms: findTerms(blocks) };
+  const firm = new Set(marks.filter((x) => x.why === "same").map((x) => `${x.page}:${x.n}`));
+  const link = new Map<string, number>();
+  const from = new Map<string, number>();
+  for (const x of marks) {
+    const k = `${x.page}:${x.n}`;
+    if (!at.has(k) || (x.why === "moved" && firm.has(k)) || (x.why === "dup" && x.waiting)) continue;
+    const note = at.get(k)!;
+    link.set(x.key, note);
+    if (!from.has(`${note}:${x.n}`)) from.set(`${note}:${x.n}`, x.i);
+  }
+  return { link, from, terms: findTerms(blocks) };
 }
 
 /** Plain text with its footnote markers turned into buttons that open the note under the paragraph,
@@ -50,13 +90,13 @@ function Marked({ text, b, i, part, notes, open, onNote }: {
   if (!notes || b.type === "note") return <>{text}</>;
   const spans: { s: number; e: number; node: (k: number) => React.ReactNode }[] = [];
   for (const m of text.matchAll(noteMark)) {
-    const k = `${b.page}:${m[1]}`;
-    // a «(١)» opening a paragraph is list numbering, not a footnote
-    if ((part === 0 && m.index === 0) || !notes.at.has(k)) continue;
-    spans.push({ s: m.index!, e: m.index! + m[0].length, node: (key) => (
-      <button key={key} type="button" onClick={() => onNote?.(m[1])} aria-expanded={open === m[1]}
+    const at = notes.link.get(`${i}:${part}:${m.index}`);
+    if (at == null) continue;
+    const key = `f:${at}:${toNum(m[1])}`;
+    spans.push({ s: m.index!, e: m.index! + m[0].length, node: (k) => (
+      <button key={k} type="button" onClick={() => onNote?.(key)} aria-expanded={open === key}
         aria-label={`الحاشية ${m[1]}`} title="اعرض الحاشية"
-        className={`num mx-px rounded px-0.5 align-super font-ui text-[.7em] font-bold text-gold-ink underline decoration-dotted underline-offset-2 hover:bg-gold-soft ${open === m[1] ? "bg-gold-soft" : ""}`}>
+        className={`num mx-px rounded px-0.5 align-super font-ui text-[.7em] font-bold text-gold-ink underline decoration-dotted underline-offset-2 hover:bg-gold-soft ${open === key ? "bg-gold-soft" : ""}`}>
         ({m[1]})
       </button>
     ) });
@@ -293,11 +333,12 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
   const onNote = (i: number) => (n: string) => setNote((c) => (c?.i === i && c.n === n ? null : { i, n }));
   /** The note numbers this note block holds that the text points to, with where they are pointed from. */
   const backLinks = (b: TextBlock, i: number) =>
-    [...b.text.matchAll(noteMark)].flatMap((m) => {
-      const k = `${b.page}:${m[1]}`;
-      const from = notes?.from.get(k);
-      return from != null && notes?.at.get(k) === i ? [{ n: m[1], from }] : [];
+    noteNums(b.text).flatMap((n) => {
+      const from = notes?.from.get(`${i}:${n}`);
+      return from != null ? [{ n: toArabicDigits(n), from }] : [];
     });
+  /** The footnote open under its paragraph: «f:<note block>:<n>». */
+  const openNote = note && /^f:\d+:\d+$/.test(note.n) ? note.n.split(":").map(Number).slice(1) as [number, number] : null;
 
   const range = `${toArabicDigits(event.pages[0])}–${toArabicDigits(event.pages[1])}`;
   const sectionPages = event.pages[1] - event.pages[0] + 1;
@@ -462,13 +503,13 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
                         {meaningOf[note.n.slice(2)]}
                       </aside>
                     )}
-                    {note?.i === i && notes?.at.has(`${b.page}:${note.n}`) && (() => {
-                      const at = notes.at.get(`${b.page}:${note.n}`)!;
+                    {note?.i === i && openNote && text.blocks[openNote[0]] && (() => {
+                      const [at, n] = openNote;
                       return (
-                        <aside className="mb-5 rounded-xl border-s-4 border-gold bg-gold-soft/60 p-3 font-ui text-sm leading-7" aria-label={`الحاشية ${note.n}`}>
+                        <aside className="mb-5 rounded-xl border-s-4 border-gold bg-gold-soft/60 p-3 font-ui text-sm leading-7" aria-label={`الحاشية ${toArabicDigits(n)}`}>
                           <div className="mb-1 flex items-center gap-2 text-xs text-gold-ink">
                             <b>حاشية الكتاب</b>
-                            <span className="num">ص {toArabicDigits(b.page)}</span>
+                            <span className="num">ص {toArabicDigits(text.blocks[at].page)}</span>
                             <button type="button" onClick={() => { setNote(null); goTo(at, true); }} className="ms-auto hover:underline">في أسفل الصفحة</button>
                             <button type="button" onClick={() => setNote(null)} aria-label="أغلق الحاشية" className="hover:text-ink"><X size={14} /></button>
                           </div>
