@@ -3,25 +3,31 @@ import { Link, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
 import { book, toArabicDigits } from "../data/library";
 import { BookText } from "../features/reader/BookText";
+import type { BookPart } from "../data/types";
 
 /** «عن الكتاب»: the book's details, how the site is built, and the parts of the
  *  book outside the chapters (opening words, references) with their own text. */
+/** One part of the book outside the stations (a component of its own, so a re-render keeps opened texts open). */
+const Part = ({ p }: { p: BookPart }) => (
+  <section id={p.slug} className="scroll-mt-24">
+    <p className="mb-2 text-sm leading-7 text-muted">{p.about}</p>
+    <BookText event={p} heading={p.title} />
+  </section>
+);
+
 export default function AboutPage() {
   const { hash } = useLocation();
   const { meta, eras, events, parts } = book;
   const opening = parts.filter((p) => p.pages[0] < events[0].pages[0]);
   const closing = parts.filter((p) => p.pages[0] > events[events.length - 1].pages[1]);
 
+  // after Layout's scroll-to-top on the same navigation, or it cancels this scroll
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!hash) return;
+    const id = requestAnimationFrame(() =>
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    return () => cancelAnimationFrame(id);
   }, [hash]);
-
-  const Part = ({ p }: { p: (typeof parts)[number] }) => (
-    <section id={p.slug} className="scroll-mt-24">
-      <p className="mb-2 text-sm leading-7 text-muted">{p.about}</p>
-      <BookText event={p} heading={p.title} />
-    </section>
-  );
 
   return (
     <>

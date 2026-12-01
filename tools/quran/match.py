@@ -93,6 +93,17 @@ def sura_names() -> list[str]:
     return [""] + re.findall(r"\[\d+, \d+, \d+, \d+, '([^']+)'", block)
 
 
+BASMALA = "بسم الله الرحمن الرحيم"
+
+
+def drop_basmala(s: int, a: int, words: list[str]) -> list[str]:
+    """Tanzil writes the basmala in front of ayah 1 of every sura but al-Fatiha (where it is
+    ayah 1) and at-Tawba (which has none). It is not part of that ayah, so leave it out."""
+    if a == 1 and s not in (1, 9) and "".join(skeleton(w)[0] for w in words[:4]) == skeleton(BASMALA)[0]:
+        return words[4:]
+    return words
+
+
 def ar(n: int) -> str:
     return str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
 
@@ -105,7 +116,7 @@ class Quran:
             if not line or line.startswith("#"):
                 continue
             s, a, t = line.split("|", 2)
-            words = [w for w in t.split() if w not in ("۞", "۩")]
+            words = drop_basmala(int(s), int(a), [w for w in t.split() if w not in ("۞", "۩")])
             self.ayat.append((int(s), int(a), words))
         # one long skeleton; for every letter: (ayah index, word index)
         sk, owner = [], []
@@ -167,8 +178,14 @@ class Quran:
         i0, i1 = run[0][0], run[-1][0] + K
         j0, j1 = min(h[1] for h in run), max(h[1] for h in run) + K
         # the OCR lost the letters around the matched part: stretch the Quran side by as much
+        core = self.ayat[self.owner[j0][0]][0]
         j0 = max(0, j0 - i0)
         j1 = min(len(self.sk), j1 + (len(sk) - i1))
+        # the skeleton runs on across suras: never stretch out of the sura of the matched part
+        while self.ayat[self.owner[j0][0]][0] != core:
+            j0 += 1
+        while self.ayat[self.owner[j1 - 1][0]][0] != core:
+            j1 -= 1
         return self._quote(region, pos, 0, len(sk), j0, j1, share)
 
     def _quote(self, text, pos, i0, i1, j0, j1, density) -> dict:
@@ -256,7 +273,13 @@ def main() -> None:
                     b.pop("quran", None)
                 changed = True
         if args.apply and changed:
-            f.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+            # keep a copy, then write atomically so a crash never leaves half a file
+            bak = f.parent / ".bak" / f"{f.stem}.pre-match.json"
+            bak.parent.mkdir(exist_ok=True)
+            bak.write_bytes(f.read_bytes())
+            tmp = f.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+            tmp.replace(f)
     (HERE / "report.txt").write_text("\n".join(report), encoding="utf-8")
     print(f"{total} verse quotations in {blocks_with} blocks -> tools/quran/report.txt"
           + (" (written to content)" if args.apply else ""))

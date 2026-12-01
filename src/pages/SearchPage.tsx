@@ -2,14 +2,12 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import MiniSearch from "minisearch";
 import { Search } from "lucide-react";
-import { blockHref, book, eventBySlug, partBySlug, sectionHref, toArabicDigits } from "../data/library";
+import { blockHref, book, eventBySlug, partBySlug, normAr, sectionHref, toArabicDigits } from "../data/library";
 import { glossary } from "../data/books/raheeq";
 import { hasBookText, loadText, textSlugs } from "../features/reader/textStore";
 
-/** Arabic normalisation so «إسلام» finds «اسلام», and diacritics are ignored. */
-const norm = (s: string) =>
-  s.replace(/[ً-ٰٟۖ-ۭـ]/g, "")
-    .replace(/[إأآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+/** Arabic normalisation so «إسلام» finds «اسلام», diacritics are ignored and digits are kept. */
+const norm = normAr;
 
 interface Doc { id: string; slug: string; kind: "event" | "text"; title: string; body: string; page?: number }
 

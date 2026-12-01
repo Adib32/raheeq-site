@@ -11,9 +11,14 @@ import { quoteText, windowSize } from "../features/reader/quran";
 const typeLabel: Record<TextBlock["type"], string> = { p: "فقرة", h: "عنوان", verse: "آية", note: "حاشية" };
 
 async function fetchText(slug: string): Promise<EventText> {
+  return (await fetchTextVersion(slug)).text;
+}
+
+/** The file and its version on disk: a save must name the version it was made from. */
+async function fetchTextVersion(slug: string): Promise<{ text: EventText; version: string }> {
   const r = await fetch(`/__review/text/${slug}`);
   if (!r.ok) throw new Error(await r.text());
-  return r.json();
+  return { version: r.headers.get("X-Version") ?? "", text: await r.json() };
 }
 
 export default function ReviewPage() {
@@ -148,7 +153,7 @@ function Stat({ n, label, sub }: { n: number; label: string; sub?: string }) {
 
 /* ------------------------------------------------------------------ one event */
 
-type SaveState = "idle" | "saving" | "saved" | "error";
+type SaveState = "idle" | "saving" | "saved" | "error" | "conflict";
 
 function ReviewEvent({ slug, start, doubts = false }: { slug: string; start?: number; doubts?: boolean }) {
   const ev = eventBySlug(slug) ?? partBySlug(slug);
@@ -165,7 +170,8 @@ function ReviewEvent({ slug, start, doubts = false }: { slug: string; start?: nu
   const waiting = (b: TextBlock) => (doubts ? isDoubt(b) : !!(b.check && !b.ok));
 
   useEffect(() => {
-    fetchText(slug).then((t) => {
+    fetchTextVersion(slug).then(({ text: t, version: v }) => {
+      version.current = v;
       setData(t);
       const first = t.blocks.findIndex(waiting);
       setIdx(start !== undefined && start < t.blocks.length ? start : first >= 0 ? first : 0);
@@ -174,15 +180,40 @@ function ReviewEvent({ slug, start, doubts = false }: { slug: string; start?: nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, start]);
 
-  const persist = useCallback(async (next: EventText) => {
+  // true while an edit typed in a field is not saved yet (fields save on blur)
+  const dirty = useRef(false);
+
+  // the version of the file on disk this screen was loaded from (or last saved)
+  const version = useRef("");
+  // saves run one after another, never two at once, so an older body can never land last
+  const chain = useRef<Promise<void>>(Promise.resolve());
+  const pending = useRef(0);
+
+  const persist = useCallback((next: EventText) => {
+    dirty.current = false;
     setData(next);
     setSave("saving");
-    try {
-      const r = await fetch(`/__review/save/${slug}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
-      setSave(r.ok ? "saved" : "error");
-    } catch {
-      setSave("error");
-    }
+    pending.current += 1;
+    chain.current = chain.current.then(async () => {
+      let state: SaveState;
+      try {
+        const r = await fetch(`/__review/save/${slug}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Version": version.current },
+          body: JSON.stringify(next),
+        });
+        if (r.ok) {
+          version.current = String((await r.json()).version);
+          state = "saved";
+        } else state = r.status === 409 ? "conflict" : "error";
+      } catch {
+        state = "error";
+      }
+      pending.current -= 1;
+      // a failure always shows; "saved" only once nothing else is waiting
+      if (state !== "saved" || pending.current === 0) setSave(state);
+    });
+    return chain.current;
   }, [slug]);
 
   const blocks = data?.blocks ?? [];
@@ -195,17 +226,19 @@ function ReviewEvent({ slug, start, doubts = false }: { slug: string; start?: nu
   const okCount = blocks.filter((b) => b.ok).length;
 
   const go = useCallback((dir: 1 | -1) => {
+    // Alt+↓/↑ moves without blurring the field, so save a pending edit first
+    if (dirty.current && data) void persist(data);
     if (!queue.length) return;
     const pos = queue.findIndex((i) => (dir === 1 ? i > idx : i >= idx));
     const next = dir === 1 ? (pos >= 0 ? queue[pos] : queue[queue.length - 1]) : queue[Math.max(0, (pos >= 0 ? pos : queue.length) - 1)];
     setIdx(next);
-  }, [queue, idx]);
+  }, [queue, idx, data, persist]);
 
   const update = (patch: Partial<TextBlock>, saveNow = false) => {
     if (!data) return;
     const next = { ...data, blocks: data.blocks.map((b, i) => (i === idx ? { ...b, ...patch } : b)) };
     if (saveNow) void persist(next);
-    else { setData(next); setSave("idle"); }
+    else { dirty.current = true; setData(next); setSave("idle"); }
   };
 
   const approve = () => {
@@ -227,7 +260,7 @@ function ReviewEvent({ slug, start, doubts = false }: { slug: string; start?: nu
   };
 
   const remove = () => {
-    if (!data || !block || !confirm("حذف هذه الفقرة من نص الكتاب؟ (تبقى نسخة سابقة في content/.bak)")) return;
+    if (!data || !block || !confirm("حذف هذه الفقرة من نص الكتاب؟ (تبقى نسخة سابقة في content/.bak/<الفصل>/)")) return;
     const blocksNext = data.blocks.filter((_, i) => i !== idx);
     void persist({ ...data, blocks: blocksNext });
     setIdx(Math.min(idx, blocksNext.length - 1));
@@ -301,7 +334,11 @@ function ReviewEvent({ slug, start, doubts = false }: { slug: string; start?: nu
               <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
                 <span className="chip">ص <span className="num">{toArabicDigits(block.page)}</span></span>
                 <span className="chip">الفقرة <span className="num">{toArabicDigits(idx + 1)}</span></span>
-                <select value={block.type} onChange={(e) => update({ type: e.target.value as TextBlock["type"] }, true)}
+                <select value={block.type} onChange={(e) => {
+                  const type = e.target.value as TextBlock["type"];
+                  // a «تبسيط» line belongs to a heading only; drop it when the block stops being one
+                  update(type === "h" ? { type } : { type, tabsit: undefined }, true);
+                }}
                   className="rounded-lg border border-line bg-paper px-2 py-1" aria-label="نوع الفقرة">
                   {Object.entries(typeLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
@@ -342,7 +379,7 @@ function ReviewEvent({ slug, start, doubts = false }: { slug: string; start?: nu
                 <label className="mt-3 block text-sm">
                   <span className="mb-1 flex items-center gap-2 text-muted">سطر التبسيط تحت العنوان <span className="tabsit">تبسيط</span></span>
                   <textarea value={block.tabsit ?? ""} dir="rtl" rows={2} spellCheck={false}
-                    onChange={(e) => update({ tabsit: e.target.value || undefined })}
+                    onChange={(e) => update({ tabsit: e.target.value.trim() ? e.target.value : undefined })}
                     onBlur={() => save === "idle" && persist(data)}
                     placeholder="فارغ: لا يظهر سطر"
                     className="w-full resize-y rounded-xl border border-line bg-paper p-3 font-ui leading-7 outline-none focus:border-emerald" />
@@ -516,7 +553,10 @@ function NextChapter({ slug, onGo }: { slug: string; onGo: (s: string) => void }
 
 function SaveBadge({ state }: { state: SaveState }) {
   if (state === "idle") return null;
-  const map = { saving: ["يحفظ…", "text-muted"], saved: ["حُفظ ✓", "text-emerald"], error: ["لم يُحفظ!", "text-bad"] } as const;
+  const map = {
+    saving: ["يحفظ…", "text-muted"], saved: ["حُفظ ✓", "text-emerald"], error: ["لم يُحفظ!", "text-bad"],
+    conflict: ["لم يُحفظ: الملف تغيّر على القرص، حدّث الصفحة", "text-bad"],
+  } as const;
   const [t, c] = map[state];
   return <span className={`text-xs ${c}`} role="status">{t}</span>;
 }

@@ -5,10 +5,23 @@ import path from "node:path";
 /** Dev-only endpoints for the text review screen (/review). Never part of a build.
  *  GET  /__review/page/p204.jpg   page image rendered by tools/ocr/extract.py
  *  GET  /__review/text/badr       the current content/badr.json (fresh, not the bundled copy)
- *  POST /__review/save/badr       writes content/badr.json; the previous version goes to content/.bak/ */
+ *  POST /__review/save/badr       writes content/badr.json; the previous version goes to content/.bak/badr/
+ *  A save carries the X-Version it was made from (the file's mtime, sent with GET text);
+ *  if the file changed on disk since (a tool rewrote it), the save is refused with 409. */
 export function reviewPlugin(root: string): Plugin {
   const content = path.join(root, "content");
   const pages = path.join(root, "tools", "ocr", "pages");
+  const version = (file: string) => String(fs.statSync(file).mtimeMs);
+  // every save keeps the file it replaces; the newest KEEP per chapter stay
+  const KEEP = 40;
+  const backup = (slug: string, file: string) => {
+    const dir = path.join(content, ".bak", slug);
+    fs.mkdirSync(dir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    fs.copyFileSync(file, path.join(dir, `${stamp}.json`));
+    const old = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
+    for (const f of old.slice(0, Math.max(0, old.length - KEEP))) fs.rmSync(path.join(dir, f));
+  };
   const slugOk = (s: string) => /^[a-z0-9-]+$/.test(s) && fs.existsSync(path.join(content, `${s}.json`));
 
   return {
@@ -35,26 +48,33 @@ export function reviewPlugin(root: string): Plugin {
         }
         if (req.method === "GET" && (m = url.match(/^\/text\/([a-z0-9-]+)$/))) {
           if (!slugOk(m[1])) return send(404, { error: "unknown slug" });
-          return send(200, fs.readFileSync(path.join(content, `${m[1]}.json`), "utf-8"));
+          const file = path.join(content, `${m[1]}.json`);
+          res.setHeader("X-Version", version(file));
+          return send(200, fs.readFileSync(file, "utf-8"));
         }
         if (req.method === "POST" && (m = url.match(/^\/save\/([a-z0-9-]+)$/))) {
           const slug = m[1];
           if (!slugOk(slug)) return send(404, { error: "unknown slug" });
-          let raw = "";
-          req.on("data", (c) => (raw += c));
+          // keep the raw bytes and decode once at the end: decoding chunk by chunk
+          // splits an Arabic letter that falls on a chunk boundary into two U+FFFD
+          const chunks: Buffer[] = [];
+          req.on("data", (c: Buffer) => chunks.push(c));
           req.on("end", () => {
             try {
+              const raw = Buffer.concat(chunks).toString("utf-8");
+              if (raw.includes("�")) return send(400, { error: "broken character in the text (U+FFFD)" });
               const data = JSON.parse(raw);
               const valid = data && data.slug === slug && Array.isArray(data.blocks) &&
                 data.blocks.every((b: { text?: unknown; type?: unknown; page?: unknown }) =>
                   typeof b.text === "string" && ["h", "p", "verse", "note"].includes(b.type as string) && Number.isInteger(b.page));
               if (!valid) return send(400, { error: "invalid file" });
               const file = path.join(content, `${slug}.json`);
-              fs.mkdirSync(path.join(content, ".bak"), { recursive: true });
-              fs.copyFileSync(file, path.join(content, ".bak", `${slug}.json`));
+              if (req.headers["x-version"] !== version(file))
+                return send(409, { error: "the file changed on disk since this screen loaded it; reload" });
+              backup(slug, file);
               fs.writeFileSync(`${file}.tmp`, JSON.stringify(data, null, 1), "utf-8");
               fs.renameSync(`${file}.tmp`, file);
-              send(200, { ok: true });
+              send(200, { ok: true, version: version(file) });
             } catch (e) {
               send(500, { error: String(e) });
             }

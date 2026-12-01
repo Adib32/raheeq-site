@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, Search, Users } from "lucide-react";
-import { book, toArabicDigits } from "../data/library";
+import { book, normAr, toArabicDigits } from "../data/library";
 import { places } from "../data/books/raheeq";
 import { groupLabel, people, type Person } from "../data/books/raheeq/people";
 import { Tabsit } from "../components/Tabsit";
@@ -22,9 +22,10 @@ export default function PeoplePage() {
   const [q, setQ] = useState("");
   const withText = hasBookText();
   const rows = useMemo(() => people.map((p) => ({ p, evs: stationsOf(p) })), []);
-  const n = strip(q.trim());
-  const shown = rows.filter(({ p }) => !n || strip(p.name).includes(n) || strip(p.about).includes(n));
-  const shownPlaces = places.filter((pl) => !n || strip(pl.name).includes(n) || strip(pl.note).includes(n));
+  // search folds hamza and ى too, so «ابو بكر» finds «أبو بكر»
+  const n = normAr(q.trim());
+  const shown = rows.filter(({ p }) => !n || normAr(p.name).includes(n) || normAr(p.about).includes(n));
+  const shownPlaces = places.filter((pl) => !n || normAr(pl.name).includes(n) || normAr(pl.note).includes(n));
 
   return (
     <div className="gutter mx-auto max-w-5xl py-10">

@@ -2,6 +2,7 @@
 import json, glob, os, sys
 CAP = int(sys.argv[1]) if len(sys.argv) > 1 else 1400
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.makedirs(os.path.join(root, 'tools', 'tabsit', 'in'), exist_ok=True)
 tot = 0
 for f in sorted(glob.glob(os.path.join(root, 'content', '*.json'))):
     slug = os.path.basename(f)[:-5]

@@ -32,5 +32,12 @@ export const neighbours = (slug: string) => {
 /** Era tone -> CSS variable */
 export const toneVar = (tone: string) => `var(--${tone})`;
 
+/** Arabic normalisation for search: diacritics, Quranic marks and tatweel go, hamza forms,
+ *  ى and ة are folded, and Western digits become Arabic-Indic ones (the book's digits stay). */
+export const normAr = (s: string) =>
+  s.replace(/[ً-ٰٟۖ-ۭـ]/g, "")
+    .replace(/[إأآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+    .replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+
 export const toArabicDigits = (n: number | string) =>
   String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);

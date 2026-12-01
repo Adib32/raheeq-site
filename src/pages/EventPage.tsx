@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, Lightbulb, MapPin, NotebookPen } from "lucide-react";
@@ -176,14 +176,38 @@ function Notes({ slug }: { slug: string }) {
   const r = useReader();
   const [text, setText] = useState(r.notes[slug] ?? "");
   const [state, setState] = useState<"" | "saved">("");
-  useEffect(() => setText(r.notes[slug] ?? ""), [slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  // save shortly after typing stops, and whatever is still waiting when the station changes or
+  // the page closes, so a note is never lost to a reload or the Back button
+  const pending = useRef<{ slug: string; text: string } | null>(null);
+  const timer = useRef(0);
+  const save = useRef(r.setNote);
+  save.current = r.setNote;
+  const flush = useCallback(() => {
+    window.clearTimeout(timer.current);
+    const p = pending.current;
+    if (!p) return;
+    pending.current = null;
+    save.current(p.slug, p.text);
+    setState("saved");
+  }, []);
+  useEffect(() => {
+    setText(r.notes[slug] ?? "");
+    window.addEventListener("pagehide", flush);
+    return () => { window.removeEventListener("pagehide", flush); flush(); };
+  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="mt-14" aria-labelledby="notes-h">
       <h2 id="notes-h" className="mb-3 flex items-center gap-2 font-display text-2xl"><NotebookPen className="text-gold" /> ملاحظاتي</h2>
       <textarea value={text} rows={4} aria-labelledby="notes-h" placeholder="اكتب ما أثّر فيك من هذه المحطة… (تُحفظ في متصفحك فقط)"
-        onChange={(ev) => { setText(ev.target.value); setState(""); }}
-        onBlur={() => { r.setNote(slug, text); setState("saved"); }}
+        onChange={(ev) => {
+          setText(ev.target.value);
+          setState("");
+          pending.current = { slug, text: ev.target.value };
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(flush, 400);
+        }}
+        onBlur={flush}
         className="card w-full resize-y p-4 font-body text-lg leading-9 outline-none focus:border-emerald" />
       <p className="h-5 text-sm text-good" aria-live="polite">{state === "saved" && text.trim() ? "حُفظت" : ""}</p>
     </section>

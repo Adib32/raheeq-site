@@ -117,8 +117,8 @@ export function BadrStory() {
                 </div>
                 {s.figure && <p className="mb-2 font-display text-2xl text-gold">{s.figure}</p>}
                 <p className="font-body text-lg leading-9">{s.body}</p>
-                {i === 3 && <VerseNote refText="الأنفال: ٤٢" text="إِذۡ أَنتُم بِٱلۡعُدۡوَةِ ٱلدُّنۡيَا وَهُم بِٱلۡعُدۡوَةِ ٱلۡقُصۡوَىٰ وَٱلرَّكۡبُ أَسۡفَلَ مِنكُمۡۚ" />}
-                {i === 5 && <VerseNote refText="الأنفال: ١١" text="وَيُنَزِّلُ عَلَيۡكُم مِّنَ ٱلسَّمَآءِ مَآءٗ لِّيُطَهِّرَكُم بِهِۦ" />}
+                {i === 3 && <VerseNote refText="الأنفال: ٤٢" text="إِذْ أَنتُم بِٱلْعُدْوَةِ ٱلدُّنْيَا وَهُم بِٱلْعُدْوَةِ ٱلْقُصْوَىٰ وَٱلرَّكْبُ أَسْفَلَ مِنكُمْ" />}
+                {i === 5 && <VerseNote refText="الأنفال: ١١" text="وَيُنَزِّلُ عَلَيْكُم مِّنَ ٱلسَّمَآءِ مَآءً لِّيُطَهِّرَكُم بِهِۦ" />}
               </motion.div>
             </div>
           ))}

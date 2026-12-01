@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 CONTENT = ROOT / "content"
 sys.path.insert(0, str(ROOT / "tools" / "quran"))
-from match import ar, skeleton, sura_names  # noqa: E402
+from match import ar, drop_basmala, skeleton, sura_names  # noqa: E402
 
 MARK = re.compile(r"⟦\s*(\d+)\s*:\s*(\d+)(?:\s*-\s*(\d+))?\s*\|([^⟧]*)⟧")
 MIN_RATIO = 0.85
@@ -67,7 +67,7 @@ class Mushaf:
         for line in (ROOT / "tools" / "quran" / "quran-uthmani.txt").read_text(encoding="utf-8").splitlines():
             if line and not line.startswith("#"):
                 s, a, t = line.split("|", 2)
-                self.ayat[(int(s), int(a))] = [w for w in t.split() if w not in ("۞", "۩")]
+                self.ayat[(int(s), int(a))] = drop_basmala(int(s), int(a), [w for w in t.split() if w not in ("۞", "۩")])
 
     def place(self, s: int, a0: int, a1: int, reading: str) -> tuple[str, str, float] | None:
         """Best window of words of ayat a0..a1 for the reading: (uthmani text, reference, ratio)."""
@@ -133,7 +133,8 @@ def apply(slugs: list[str]) -> None:
         ops: list[dict] = []
         for p in pages:
             try:
-                ops += json.loads(p.read_text(encoding="utf-8"))
+                # every op remembers the page file it came from, to catch stale block numbers
+                ops += [{**op, "_page": int(p.stem[1:])} for op in json.loads(p.read_text(encoding="utf-8"))]
             except json.JSONDecodeError as e:
                 report.append(f"{slug}/{p.name}: bad JSON ({e}); page skipped")
                 reviewed.discard(int(p.stem[1:]))
@@ -143,14 +144,23 @@ def apply(slugs: list[str]) -> None:
         for op in ops:
             if "after" in op:
                 k = int(op["after"])
-                pg = blocks[k]["page"] if 0 <= k < len(blocks) else blocks[0]["page"]
-                inserts.setdefault(k, []).append({"type": op.get("type", "p"), "text": op["text"], "page": op.get("page", pg)})
+                if not -1 <= k < len(blocks):
+                    report.append(f"{slug} p{op['_page']}: insert after missing block {k}; skipped")
+                    continue
+                inserts.setdefault(k, []).append({"type": op.get("type", "p"), "text": op["text"],
+                                                  "page": op.get("page", op["_page"]), "_touched": True})
                 continue
             i = int(op["i"])
             if not 0 <= i < len(blocks):
                 report.append(f"{slug}: op on missing block {i}")
                 continue
             b = blocks[i]
+            # block numbers come from the dump; if the block now sits on another page the file
+            # changed since (a delete or merge in /review), so the op would hit the wrong block
+            if b["page"] != op["_page"]:
+                report.append(f"{slug} p{op['_page']}: block {i} is on p{b['page']} now; op skipped (dump again)")
+                continue
+            b["_touched"] = True
             if op.get("delete"):
                 dead.add(i)
                 continue
@@ -168,7 +178,7 @@ def apply(slugs: list[str]) -> None:
             new += inserts.get(i, [])
         n["deleted"], n["inserted"] = len(dead), sum(map(len, inserts.values()))
         for b in new:
-            if b["page"] not in reviewed:
+            if b["page"] not in reviewed and not b.get("_touched"):
                 continue
             failed = False
             def put(m: re.Match) -> str:
@@ -191,9 +201,14 @@ def apply(slugs: list[str]) -> None:
                 b.setdefault("verses", []).append({"text": text, "ref": ref})
                 n["verses"] += 1
                 return f"﴿{text}﴾"
-            if "⟦" in b["text"]:
-                b["text"] = MARK.sub(put, b["text"]).replace("⟦", "").replace("⟧", "")
-                b["text"] = re.sub(r"\s+", " ", b["text"]).strip()
+            if "⟦" in b["text"] or "⟧" in b["text"]:
+                b["text"] = re.sub(r"\s+", " ", MARK.sub(put, b["text"])).strip()
+                # a marker that is not well formed stays as it is, brackets and all, and is
+                # flagged: the reading typed from the image must never pass as Tanzil text
+                if "⟦" in b["text"] or "⟧" in b["text"]:
+                    failed = True
+                    n["verse_failed"] += 1
+                    report.append(f"{slug} p{b['page']}: malformed verse marker left in the text; flagged")
             if b.pop("_changed", False) or "text" in b and b.get("verses"):
                 n["changed"] += 1
             if b.get("quran"):
@@ -204,13 +219,15 @@ def apply(slugs: list[str]) -> None:
                     b.pop("quran")
                     b["quranDone"] = True
             b["ai"] = True
-            if failed or b.pop("_keep", False):
+            # an OCR verse still waiting in `quran` keeps the block flagged
+            if failed or b.pop("_keep", False) or b.get("quran"):
                 b["check"] = True
             else:
                 b.pop("check", None)
         for b in new:
             b.pop("_changed", None)
             b.pop("_keep", None)
+            b.pop("_touched", None)
         d["blocks"] = new
         tmp = f.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")

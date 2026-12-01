@@ -157,7 +157,10 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
     setNote(null);
     setReading(false);
     finished.current = false;
-    if (available) loadText(event.slug).then(setText);
+    // a slower load for the station before must not land on this one
+    let live = true;
+    if (available) loadText(event.slug).then((t) => live && setText(t));
+    return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event.slug, available]);
 
@@ -197,11 +200,14 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reading]);
 
-  // A link to a paragraph (search result, resume link): open the text and go there.
+  // A link to a paragraph (search result, resume link): open the text and go there, once per link,
+  // so the reader can still fold the text afterwards while the link stays in the address.
+  const handledHash = useRef("");
   useEffect(() => {
-    if (!linked) return;
+    if (!linked || handledHash.current === hash) return;
     if (!open) { setOpen(true); return; }
     if (!text) return;
+    handledHash.current = hash;
     const i = Number(hash.slice(prefix.length + 1));
     const id = requestAnimationFrame(() => goTo(i, true));
     return () => cancelAnimationFrame(id);
