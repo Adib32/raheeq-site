@@ -93,6 +93,8 @@ export interface TextBlock {
   verses?: { text: string; ref: string }[];
   /** the quran suggestions of this block were handled; match.py leaves it alone */
   quranDone?: boolean;
+  /** on a heading: one plain-language line the site wrote (shown marked «تبسيط», never as the book's words) */
+  tabsit?: string;
 }
 
 /** One suggested verse: the matched OCR text and a window of verified Uthmani ayat (Tanzil). */

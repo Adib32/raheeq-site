@@ -15,3 +15,5 @@ tools/quran/quran-data.js
 tools/ai-review/in/
 tools/ai-review/out/
 tsconfig.tsbuildinfo
+tools/tabsit/in/
+tools/tabsit/out/

@@ -427,6 +427,11 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
                       </div>
                     )}
                     {b.type === "h" && <h3 className={`mb-3 mt-6 font-display text-2xl text-emerald ${cls}`}>{b.text}</h3>}
+                    {b.type === "h" && b.tabsit && (
+                      <p className="-mt-1 mb-4 font-ui text-[.8em] leading-7 text-muted">
+                        {b.tabsit} <span className="tabsit">تبسيط</span>
+                      </p>
+                    )}
                     {b.type === "p" && <p className={cls}><Rich b={b} i={i} notes={notes} open={note?.i === i ? note.n : null} onNote={onNote(i)} /></p>}
                     {b.type === "verse" && <p className={`quran text-center text-emerald ${cls}`}><Rich b={b} i={i} notes={notes} open={note?.i === i ? note.n : null} onNote={onNote(i)} /></p>}
                     {b.type === "note" && (

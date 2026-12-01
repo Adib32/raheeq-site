@@ -338,6 +338,17 @@ function ReviewEvent({ slug, start, doubts = false }: { slug: string; start?: nu
                 className={`w-full resize-none rounded-xl border border-line bg-paper p-4 leading-9 outline-none focus:border-emerald ${
                   block.type === "verse" ? "quran text-xl" : block.type === "h" ? "font-display text-2xl" : "font-body text-lg"}`} />
 
+              {block.type === "h" && (
+                <label className="mt-3 block text-sm">
+                  <span className="mb-1 flex items-center gap-2 text-muted">سطر التبسيط تحت العنوان <span className="tabsit">تبسيط</span></span>
+                  <textarea value={block.tabsit ?? ""} dir="rtl" rows={2} spellCheck={false}
+                    onChange={(e) => update({ tabsit: e.target.value || undefined })}
+                    onBlur={() => save === "idle" && persist(data)}
+                    placeholder="فارغ: لا يظهر سطر"
+                    className="w-full resize-y rounded-xl border border-line bg-paper p-3 font-ui leading-7 outline-none focus:border-emerald" />
+                </label>
+              )}
+
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button type="button" onClick={approve} className="btn btn-primary">
                   <Check size={18} /> صحيح <kbd className="hidden text-[10px] opacity-70 sm:inline" dir="ltr">Ctrl+Enter</kbd>
