@@ -100,6 +100,10 @@ h1, h2, h3 { text-wrap: balance; }
 /* A paragraph reached from a search result or a resume link */
 @keyframes flash { from { background: var(--gold-soft); box-shadow: 0 0 0 6px var(--gold-soft); } to { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 .flash { animation: flash 2.6s ease-out; border-radius: 4px; }
+/* «بلّغ عن خطأ» flag after each block of the book text: shown on hover or keyboard focus, faint on touch screens */
+.report { opacity: 0; transition: opacity .15s; font-size: 1rem; line-height: 1; }
+[data-i]:hover .report, .report:focus-visible { opacity: 1; }
+@media (hover: none) { .report { opacity: .45; } }
 /* Thin visible scrollbar where a strip scrolls sideways (timeline on phones) */
 .thin-scroll { scrollbar-width: thin; scrollbar-color: var(--sand-2) transparent; }
 .thin-scroll::-webkit-scrollbar { height: 6px; }

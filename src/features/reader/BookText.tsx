@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, BookOpen, ChevronDown, CornerDownLeft, Maximize2, Minimize2, ListTree, PencilLine, RotateCcw, X } from "lucide-react";
+import { AlertTriangle, BookOpen, ChevronDown, CornerDownLeft, Flag, Maximize2, Minimize2, ListTree, PencilLine, RotateCcw, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import type { EventText, TextBlock } from "../../data/types";
 import { countWord, toArabicDigits } from "../../data/library";
+import { reportReady, reportUrl } from "../../data/report";
 import { useStored } from "../../hooks/useStored";
 import { hasTextFor, loadText } from "./textStore";
 import { splitVerses } from "./quran";
@@ -160,7 +161,7 @@ const minutes = (t: EventText) => Math.max(1, Math.round(t.blocks.reduce((n, b) 
  *  - Every block has the id `t-<slug>-<index>`, so a link with that hash (search, resume) opens the
  *    text there and flashes the paragraph. */
 export function BookText({ event, heading = "نص الكتاب", defaultOpen = false, guided = false, onFinished }: {
-  event: { slug: string; pages: [number, number] };
+  event: { slug: string; pages: [number, number]; title?: string };
   heading?: string;
   defaultOpen?: boolean;
   guided?: boolean;
@@ -337,6 +338,20 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
       const from = notes?.from.get(`${i}:${n}`);
       return from != null ? [{ n: toArabicDigits(n), from }] : [];
     });
+  /** «بلّغ عن خطأ» for one block: opens the report form with the section, page, a link back and the text.
+   *  The address is built on click, not on every render (the text re-renders while scrolling). */
+  const report = (b: TextBlock, i: number) => reportReady() && (
+    <button type="button" className="report ms-1.5 inline-grid h-6 w-6 place-items-center rounded-full align-middle text-muted hover:bg-gold-soft hover:text-gold-ink"
+      aria-label="بلّغ عن خطأ في هذه الفقرة" title="بلّغ عن خطأ في هذه الفقرة"
+      onClick={() => window.open(reportUrl({
+        title: event.title ?? heading,
+        page: b.page,
+        link: `${window.location.origin}${window.location.pathname}#${prefix}${i}`,
+        text: b.text,
+      }), "_blank", "noopener,noreferrer")}>
+      <Flag size={12} />
+    </button>
+  );
   /** The footnote open under its paragraph: «f:<note block>:<n>». */
   const openNote = note && /^f:\d+:\d+$/.test(note.n) ? note.n.split(":").map(Number).slice(1) as [number, number] : null;
 
@@ -473,14 +488,14 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
                         <span className="num">ص {toArabicDigits(b.page)}</span>
                       </div>
                     )}
-                    {b.type === "h" && <h3 className={`mb-3 mt-6 font-display text-2xl text-emerald ${cls}`}>{b.text}</h3>}
+                    {b.type === "h" && <h3 className={`mb-3 mt-6 font-display text-2xl text-emerald ${cls}`}>{b.text}{report(b, i)}</h3>}
                     {b.type === "h" && b.tabsit && (
                       <p className="-mt-1 mb-4 font-ui text-[.8em] leading-7 text-muted">
                         {b.tabsit} <span className="tabsit">تبسيط</span>
                       </p>
                     )}
-                    {b.type === "p" && <p className={cls}><Rich b={b} i={i} notes={notes} open={note?.i === i ? note.n : null} onNote={onNote(i)} /></p>}
-                    {b.type === "verse" && <p className={`quran text-center text-emerald ${cls}`}><Rich b={b} i={i} notes={notes} open={note?.i === i ? note.n : null} onNote={onNote(i)} /></p>}
+                    {b.type === "p" && <p className={cls}><Rich b={b} i={i} notes={notes} open={note?.i === i ? note.n : null} onNote={onNote(i)} />{report(b, i)}</p>}
+                    {b.type === "verse" && <p className={`quran text-center text-emerald ${cls}`}><Rich b={b} i={i} notes={notes} open={note?.i === i ? note.n : null} onNote={onNote(i)} />{report(b, i)}</p>}
                     {b.type === "note" && (
                       <p className={`text-[.8em] leading-7 text-muted ${text.blocks[i - 1]?.type !== "note" ? "mt-4 border-t border-line pt-3" : ""} ${cls}`}>
                         <Rich b={b} />
@@ -492,6 +507,7 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
                             <CornerDownLeft size={12} /> {all.length > 1 && <span className="num">{n}</span>}
                           </button>
                         ))}
+                        {report(b, i)}
                       </p>
                     )}
                     {note?.i === i && note.n.startsWith("g:") && (
