@@ -4,6 +4,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "raheeq",
   "compatibility_date": "2026-12-01",
+  // the site lives at raheeq.<subdomain>.workers.dev; no extra public preview address per version
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist/",
     // unknown paths such as /e/badr get index.html, and React Router shows the page

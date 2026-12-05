@@ -125,13 +125,11 @@ npm run dev
 - الآية الموضوعة تظهر بخط المصحف، ومعها مرجعها كعلامة صغيرة يضيفها الموقع، لأن الكتاب يضع المراجع في الحواشي.
 - عند النشر يجب ذكر مصدر نص الآيات (Tanzil) مع رابط، كما يشترط ترخيصه.
 
-## النشر على Cloudflare Pages
+## النشر على Cloudflare Workers
 
-1. ارفع المشروع إلى GitHub.
-2. في Cloudflare اختر Pages ثم Connect to Git، واختر المستودع.
-3. Build command: `npm run build` · Output directory: `dist`.
-4. ملف `public/_redirects` يتكفّل بروابط الصفحات الداخلية.
-5. بعد الحصول على الإذن المكتوب: أضف `BOOK_TEXT=1` في Environment variables. لاحظ أن مجلد `content/` يجب أن يكون متاحاً وقت البناء.
+يُنشر الموقع من هذا الجهاز بـ Wrangler، لا عبر GitHub، حتى لا يمرّ نص الكتاب على git. الخطوات كاملة في `DEPLOY.md`.
+- `wrangler.jsonc` يرسل الروابط الداخلية مثل `/e/badr` إلى `index.html`.
+- لا تضع ملف `_redirects` في `public/`: يرفضه Cloudflare Workers بسبب حلقة إعادة توجيه.
 
 ## قواعد المحتوى
 

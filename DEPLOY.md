@@ -7,7 +7,7 @@ The site is static files only, so no Worker script runs. Cloudflare's docs say s
 ## Files
 - `wrangler.jsonc`: Worker name `raheeq`. It serves `dist/` and sends unknown paths such as `/e/badr` to `index.html`.
 - `public/_headers`: security headers and a Content-Security-Policy that allows only this site and Google Fonts. Files in `/assets/` are cached for a year.
-- `public/.assetsignore`: keeps `_redirects` (meant for Netlify) out of the upload.
+- No `_redirects` file: Workers rejects the Netlify-style `/* /index.html 200` rule as a redirect loop, so the deploy fails.
 - `public/theme.js`: the saved light or dark choice. It moved out of `index.html` so the policy can forbid inline scripts.
 
 ## One time
@@ -71,7 +71,7 @@ Wrangler prints the address, `https://raheeq.<subdomain>.workers.dev`. You can a
 ## الملفات
 - `wrangler.jsonc`: اسم الـ Worker هو `raheeq`. يقدّم `dist/`، ويرسل المسارات غير المعروفة مثل `/e/badr` إلى `index.html`.
 - `public/_headers`: ترويسات أمان، وسياسة محتوى (CSP) لا تسمح إلا بالموقع نفسه وخطوط Google. وملفات `/assets/` تُخزَّن سنة.
-- `public/.assetsignore`: يُبقي `_redirects` (وهو لـ Netlify) خارج الرفع.
+- لا يوجد ملف `_redirects`: يرفض Workers قاعدة Netlify ‏`/* /index.html 200` على أنها حلقة إعادة توجيه، فيفشل النشر.
 - `public/theme.js`: اختيار الوضع الفاتح أو الداكن المحفوظ. نُقل من `index.html` حتى تمنع السياسة السكريبتات المضمّنة.
 
 ## مرة واحدة
