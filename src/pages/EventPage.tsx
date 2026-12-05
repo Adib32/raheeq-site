@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, Lightbulb, MapPin, NotebookPen } from "lucide-react";
-import { book, eventBySlug, neighbours, toArabicDigits, toneVar } from "../data/library";
+import { book, countWord, eventBySlug, neighbours, toArabicDigits, toneVar } from "../data/library";
 import { placeById } from "../data/books/raheeq";
 import { useReader } from "../hooks/useReader";
 import { VerseBlock } from "../components/VerseBlock";
@@ -15,6 +15,7 @@ import { BadrStory } from "../features/scenes/BadrStory";
 import { scenes } from "../features/scenes/scenes";
 import NotFound from "./NotFound";
 
+import { NOT_FOUND_TITLE, usePageTitle } from "../hooks/usePageTitle";
 /** One station of the journey. Order: a short preview written for the site (تبسيط),
  *  then the book's own text as the main reading, then reflection (verse, lesson), quiz and notes. */
 export default function EventPage() {
@@ -22,6 +23,7 @@ export default function EventPage() {
   const e = eventBySlug(slug);
   const r = useReader();
 
+  usePageTitle(e ? e.title : NOT_FOUND_TITLE);
   useEffect(() => {
     if (e) r.setLast(e.slug);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -31,7 +33,7 @@ export default function EventPage() {
   const era = book.eras.find((x) => x.id === e.era)!;
   const { prev, next, index } = neighbours(e.slug);
   const place = e.place ? placeById[e.place] : undefined;
-  const route = e.slug in routes ? (e.slug as keyof typeof routes) : undefined;
+  const route = Object.hasOwn(routes, e.slug) ? (e.slug as keyof typeof routes) : undefined;
   const read = r.isRead(e.slug);
   const saved = r.isSaved(e.slug);
   const tone = toneVar(era.tone);
@@ -46,18 +48,18 @@ export default function EventPage() {
             <Link to="/" className="hover:text-emerald">الرئيسية</Link><span>‹</span>
             <Link to={`/era/${era.id}`} className="hover:text-emerald" style={{ color: tone }}>{era.title}</Link>
           </nav>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-display text-gold-ink">
+          <m.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-display text-gold-ink">
             المحطة <span className="num">{toArabicDigits(index + 1)}</span> من <span className="num">{toArabicDigits(book.events.length)}</span>
-          </motion.p>
-          <motion.h1 key={e.slug} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
+          </m.p>
+          <m.h1 key={e.slug} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
             className="mt-1 font-display text-[clamp(2.2rem,6vw,3.6rem)] leading-tight">
             {e.title}
-          </motion.h1>
+          </m.h1>
           <div className="mt-5 flex flex-wrap gap-2">
-            <span className="chip">{e.when}</span>
+            {e.when && <span className="chip">{e.when}</span>}
             {place && <span className="chip"><MapPin size={14} className="text-gold" /> {place.name}</span>}
             <span className="chip"><BookOpen size={14} className="text-gold" /> الصفحات <span className="num">{toArabicDigits(e.pages[0])}–{toArabicDigits(e.pages[1])}</span></span>
-            {e.age != null && <span className="chip">عمره ﷺ نحو <span className="num">{toArabicDigits(Math.floor(e.age))}</span> سنة</span>}
+            {e.age != null && <span className="chip">عمره ﷺ نحو <span className="num">{toArabicDigits(Math.floor(e.age))}</span> {countWord(Math.floor(e.age), "سنة", "سنوات")}</span>}
           </div>
         </div>
       </header>

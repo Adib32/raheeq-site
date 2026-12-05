@@ -5,11 +5,13 @@ import { toArabicDigits } from "../data/library";
 import { Tabsit } from "../components/Tabsit";
 import { SESSION, questionsText, useSrs, type Item } from "../features/practice/srs";
 
+import { usePageTitle } from "../hooks/usePageTitle";
 const dateFmt = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long" });
 
 /** Spaced review of the questions of the stations already read: a short sitting a day,
  *  each question coming back later the better it is known. */
 export default function PracticePage() {
+  usePageTitle("المراجعة");
   const srs = useSrs();
   const [round, setRound] = useState(0);
   // The sitting is fixed when it starts, so grading a question does not reshuffle the rest.

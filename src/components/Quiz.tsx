@@ -1,7 +1,8 @@
 import { useId } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import { CheckCircle2, XCircle, HelpCircle } from "lucide-react";
 import type { QuizQuestion } from "../data/types";
+import { toArabicDigits } from "../data/library";
 import { useReader } from "../hooks/useReader";
 import { Tabsit } from "./Tabsit";
 
@@ -22,7 +23,7 @@ export function Quiz({ slug, questions, keys, title = "اختبر فهمك" }:
         <h2 id={hid} className="font-display text-2xl">{title}</h2>
         <Tabsit />
         {done === questions.length && (
-          <span className="chip ms-auto num">{right} من {questions.length}</span>
+          <span className="chip ms-auto num">{toArabicDigits(right)} من {toArabicDigits(questions.length)}</span>
         )}
       </div>
       <div className="grid gap-4">
@@ -40,7 +41,7 @@ export function Quiz({ slug, questions, keys, title = "اختبر فهمك" }:
                   return (
                     <button key={j} type="button" disabled={answered} onClick={() => r.answer(key, j)}
                       className={`flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-start transition-colors enabled:hover:border-gold ${state}`}>
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-bg text-sm">{"أبجد"[j]}</span>
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-bg text-sm">{"أبجدهوز"[j]}</span>
                       <span className="flex-1">{o}</span>
                       {answered && isRight && <CheckCircle2 className="text-good" size={20} />}
                       {answered && j === picked && !isRight && <XCircle className="text-bad" size={20} />}
@@ -50,11 +51,11 @@ export function Quiz({ slug, questions, keys, title = "اختبر فهمك" }:
               </div>
               <AnimatePresence>
                 {answered && (
-                  <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
+                  <m.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
                     className={`mt-3 text-sm leading-7 ${picked === q.answer ? "text-good" : "text-bad"}`}>
                     {picked === q.answer ? "أحسنت! " : `الصواب: ${q.options[q.answer]}. `}
                     <span className="text-muted">{q.explain}</span>
-                  </motion.p>
+                  </m.p>
                 )}
               </AnimatePresence>
             </div>

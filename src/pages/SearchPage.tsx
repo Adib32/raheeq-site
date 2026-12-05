@@ -6,6 +6,7 @@ import { blockHref, book, eventBySlug, partBySlug, normAr, sectionHref, toArabic
 import { glossary } from "../data/books/raheeq";
 import { hasBookText, loadText, textSlugs } from "../features/reader/textStore";
 
+import { usePageTitle } from "../hooks/usePageTitle";
 /** Arabic normalisation so «إسلام» finds «اسلام», diacritics are ignored and digits are kept. */
 const norm = normAr;
 
@@ -48,6 +49,7 @@ async function loadBookText() {
 }
 
 export default function SearchPage() {
+  usePageTitle("بحث");
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(params.get("q") ?? "");
   const done = useSyncExternalStore(subscribe, () => loaded);

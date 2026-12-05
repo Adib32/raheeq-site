@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, BookOpen, ChevronDown, CornerDownLeft, Maximize2, Minimize2, ListTree, PencilLine, RotateCcw, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import type { EventText, TextBlock } from "../../data/types";
-import { toArabicDigits } from "../../data/library";
+import { countWord, toArabicDigits } from "../../data/library";
 import { useStored } from "../../hooks/useStored";
 import { hasTextFor, loadText } from "./textStore";
 import { splitVerses } from "./quran";
@@ -375,7 +375,7 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
           <p className="text-sm text-muted">
             الصفحات <span className="num">{range}</span>
             {text && <> · نحو <span className="num">{toArabicDigits(minutes(text))}</span> دقيقة قراءة</>}
-            {sectionSeen > 0 && <> · قرأت <span className="num">{toArabicDigits(sectionSeen)}</span> من <span className="num">{toArabicDigits(sectionPages)}</span> {sectionPages > 10 ? "صفحة" : "صفحات"}</>}
+            {sectionSeen > 0 && <> · قرأت <span className="num">{toArabicDigits(sectionSeen)}</span> من <span className="num">{toArabicDigits(sectionPages)}</span> {countWord(sectionPages, "صفحة", "صفحات")}</>}
             {text && !text.reviewed && " · لم تكتمل مراجعته بعد"}
           </p>
         </div>
@@ -453,7 +453,7 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
             {checks > 0 && (
               <p className="measure mb-4 flex items-center gap-2 rounded-xl bg-gold-soft p-3 text-sm">
                 <AlertTriangle size={16} className="text-gold" />
-                <span className="num">{toArabicDigits(checks)}</span> فقرة مظلّلة لم يتأكد منها الاستخراج الآلي بعد.
+                <span className="num">{toArabicDigits(checks)}</span> {countWord(checks, "فقرة مظلّلة", "فقرات مظلّلة")} لم يتأكد منها الاستخراج الآلي بعد.
                 {import.meta.env.DEV && (
                   <Link to={`/review/${event.slug}`} className="ms-auto inline-flex items-center gap-1 font-bold text-emerald hover:underline">
                     <PencilLine size={14} /> راجعها
@@ -484,11 +484,12 @@ export function BookText({ event, heading = "نص الكتاب", defaultOpen = f
                     {b.type === "note" && (
                       <p className={`text-[.8em] leading-7 text-muted ${text.blocks[i - 1]?.type !== "note" ? "mt-4 border-t border-line pt-3" : ""} ${cls}`}>
                         <Rich b={b} />
-                        {backLinks(b, i).map(({ n, from }) => (
+                        {backLinks(b, i).map(({ n, from }, _, all) => (
                           <button key={n} type="button" onClick={() => goTo(from, true)}
                             className="ms-2 inline-flex items-center gap-0.5 font-ui text-[.85em] text-emerald hover:underline"
                             aria-label={`ارجع إلى موضع الحاشية ${n} في النص`} title="ارجع إلى موضعها في النص">
-                            <CornerDownLeft size={12} /> <span className="num">{n}</span>
+                            {/* the note already opens with its «(n)»; the number only tells links apart when one note covers several markers */}
+                            <CornerDownLeft size={12} /> {all.length > 1 && <span className="num">{n}</span>}
                           </button>
                         ))}
                       </p>

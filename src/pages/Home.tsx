@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { ArrowLeft, Check, Compass, Map as MapIcon, Repeat, Route, Sparkles } from "lucide-react";
 import { MeccaNight } from "../components/MeccaNight";
 import { LifeTimeline } from "../components/LifeTimeline";
 import { EventCard } from "../components/EventCard";
-import { book, eventBySlug, eventsOfEra, sectionHref, toArabicDigits, toneVar } from "../data/library";
+import { book, countWord, eventBySlug, eventsOfEra, sectionHref, toArabicDigits, toneVar } from "../data/library";
 import { useReader } from "../hooks/useReader";
 import { useStored } from "../hooks/useStored";
 import { hasBookText } from "../features/reader/textStore";
@@ -12,8 +12,10 @@ import { ReadingGoal } from "../features/reader/ReadingGoal";
 import { questionsText, useSrs } from "../features/practice/srs";
 import { bookPages, durationText, minutesForPages, useSeenPages } from "../features/reader/progress";
 
+import { usePageTitle } from "../hooks/usePageTitle";
 export default function Home() {
   const r = useReader();
+  usePageTitle();
   const last = eventBySlug(r.last ?? undefined);
   const [pos] = useStored<Record<string, number>>("rh-pos", {});
   const lastPos = last ? pos[last.slug] ?? 0 : 0;
@@ -35,19 +37,19 @@ export default function Home() {
       <section className="relative isolate overflow-hidden bg-night text-[#f6efdc]">
         <MeccaNight className="absolute inset-0 -z-10 h-full w-full" />
         <div className="gutter mx-auto flex min-h-[82vh] max-w-6xl flex-col items-center justify-center pb-32 pt-16 text-center">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
+          <m.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
             className="mb-4 rounded-full border border-[#f3d68e]/30 bg-black/20 px-4 py-1 text-sm text-[#f3d68e]">
             سيرة النبي ﷺ كما يرويها كتاب «{book.meta.title}»
-          </motion.p>
-          <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }}
+          </m.p>
+          <m.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }}
             className="font-display text-[clamp(3rem,10vw,6.5rem)] leading-tight text-[#f3d68e] drop-shadow">
             {book.meta.title}
-          </motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.9 }}
+          </m.h1>
+          <m.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.9 }}
             className="mt-3 max-w-2xl font-body text-lg leading-9 text-[#e9e1cb] sm:text-xl">
             رحلة في ثلاث وستين سنة غيّرت العالم: من صحراء مكة إلى المدينة، بقصص وخرائط ومشاهد تفاعلية.
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
+          </m.p>
+          <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
             className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/e/arab-land" className="btn btn-gold">
               ابدأ الرحلة <ArrowLeft size={18} />
@@ -57,7 +59,7 @@ export default function Home() {
                 تابع: {last.title}
               </Link>
             )}
-          </motion.div>
+          </m.div>
           {withText && seenN > 0 ? (
             <div className="mt-6 w-full max-w-sm text-sm text-[#cfc6ad]" title={`أكملت ${toArabicDigits(readCount)} من ${toArabicDigits(total)} محطة`}>
               <p>
@@ -131,7 +133,7 @@ export default function Home() {
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <Link to={`/era/${era.id}`} className="font-display text-xl hover:text-emerald">{era.title}</Link>
                     <span className="text-sm text-muted">
-                      {era.span && <>{era.span} · </>}<span className="num">{toArabicDigits(evs.length)}</span> {evs.length > 10 ? "محطة" : "محطات"}
+                      {era.span && <>{era.span} · </>}<span className="num">{toArabicDigits(evs.length)}</span> {countWord(evs.length, "محطة", "محطات")}
                       {withText && <> · نحو <span className="num">{toArabicDigits(t.n)}</span> {t.unit}</>}
                     </span>
                     {done > 0 && (

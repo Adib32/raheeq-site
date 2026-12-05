@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import type { PlaceId } from "../../data/types";
 import { places, project } from "../../data/books/raheeq";
 
@@ -57,7 +57,7 @@ export function SiraMap({ highlight = [], route, selected, onSelect, className =
       </g>
 
       {r && (
-        <motion.path key={route} d={path(r.pts)} fill="none" stroke="var(--gold)" strokeWidth="3" strokeDasharray="6 5"
+        <m.path key={route} d={path(r.pts)} fill="none" stroke="var(--gold)" strokeWidth="3" strokeDasharray="6 5"
           strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2, ease: "easeInOut" }} />
       )}
 

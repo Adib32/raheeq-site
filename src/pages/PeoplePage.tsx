@@ -8,6 +8,7 @@ import { Tabsit } from "../components/Tabsit";
 import { hasBookText } from "../features/reader/textStore";
 import type { BookEvent } from "../data/types";
 
+import { usePageTitle } from "../hooks/usePageTitle";
 const strip = (s: string) => s.replace(/[ً-ْٰـ]/g, "");
 const summary = (e: BookEvent) => strip([e.title, e.gist, ...e.facts, ...e.story, e.lesson].join(" "));
 
@@ -19,6 +20,7 @@ function stationsOf(p: Person) {
 
 /** Index of the people and places of the sira, each with the stations it appears in. */
 export default function PeoplePage() {
+  usePageTitle("الأعلام والأماكن");
   const [q, setQ] = useState("");
   const withText = hasBookText();
   const rows = useMemo(() => people.map((p) => ({ p, evs: stationsOf(p) })), []);
@@ -39,8 +41,10 @@ export default function PeoplePage() {
       </label>
 
       <nav className="mt-4 flex flex-wrap gap-2 text-sm" aria-label="أقسام الفهرس">
-        {(Object.keys(groupLabel) as Person["group"][]).map((g) => <a key={g} href={`#g-${g}`} className="chip hover:border-gold">{groupLabel[g]}</a>)}
-        <a href="#places" className="chip hover:border-gold"><MapPin size={13} /> الأماكن</a>
+        {/* only groups the search left something in, so no chip jumps to a missing section */}
+        {(Object.keys(groupLabel) as Person["group"][]).filter((g) => shown.some((x) => x.p.group === g)).map((g) =>
+          <a key={g} href={`#g-${g}`} className="chip hover:border-gold">{groupLabel[g]}</a>)}
+        {shownPlaces.length > 0 && <a href="#places" className="chip hover:border-gold"><MapPin size={13} /> الأماكن</a>}
       </nav>
 
       {(Object.keys(groupLabel) as Person["group"][]).map((g) => {

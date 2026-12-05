@@ -60,6 +60,25 @@ npm run cf:deploy
 
 Wrangler prints the address, `https://raheeq.<subdomain>.workers.dev`. You can add your own domain later in the Cloudflare dashboard.
 
+## Address, link preview and search
+- The build writes `robots.txt` and `sitemap.xml` (every era and event page) from `tools/seo-plugin.ts`.
+- `index.html` has the link-preview tags for WhatsApp, Telegram and X, with the image `public/og.jpg`. To change the image, edit `tools/og/og.html`, then run:
+
+```powershell
+powershell -File tools/og/make-og.ps1
+```
+
+- **Moving to your own domain:** change `SITE_URL` in `tools/seo-plugin.ts` and the `og:url` and `og:image` addresses in `index.html`. Then build and publish again.
+
+## Backup of the book text
+`content/` is out of git, so this laptop holds the only copy. Make a dated zip in `D:\raheeq-backups`:
+
+```powershell
+powershell -File tools/backup-content.ps1
+```
+
+Then copy the zip to a USB stick or your own cloud drive. To write the zip straight to the stick, add `-To E:\backup`.
+
 ## العربية
 
 # النشر على Cloudflare Workers (ملفات ثابتة)
@@ -123,3 +142,22 @@ npm run cf:deploy
 ```
 
 يطبع Wrangler العنوان: `https://raheeq.<subdomain>.workers.dev`. ويمكنك إضافة دومين خاص لاحقاً من لوحة Cloudflare.
+
+## العنوان ومعاينة الروابط والبحث
+- يكتب البناء `robots.txt` و`sitemap.xml` (كل صفحات الأقسام والأحداث) من `tools/seo-plugin.ts`.
+- في `index.html` وسوم معاينة الروابط لواتساب وتلغرام وX، والصورة هي `public/og.jpg`. لتغيير الصورة عدّل `tools/og/og.html`، ثم شغّل:
+
+```powershell
+powershell -File tools/og/make-og.ps1
+```
+
+- **عند الانتقال إلى دومين خاص:** غيّر `SITE_URL` في `tools/seo-plugin.ts`، وعنوانَي `og:url` و`og:image` في `index.html`. ثم ابنِ الموقع وانشره من جديد.
+
+## نسخة احتياطية لنص الكتاب
+مجلد `content/` خارج git، فهذا اللابتوب يحمل النسخة الوحيدة. اصنع ملف zip مؤرّخاً في `D:\raheeq-backups`:
+
+```powershell
+powershell -File tools/backup-content.ps1
+```
+
+ثم انسخ الملف إلى فلاشة أو إلى درايف سحابي خاص بك. ولكتابة الملف مباشرة على الفلاشة أضف `-To E:\backup`.

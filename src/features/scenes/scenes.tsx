@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { Group, Place, ScrollScene, Sea, type Step } from "./ScrollScene";
 
 /** Four more scenes: the Hijra, Uhud, the Trench and the conquest of Makkah.
@@ -8,13 +8,13 @@ import { Group, Place, ScrollScene, Sea, type Step } from "./ScrollScene";
 const Route = ({ d, progress }: { d: string; progress: number }) => (
   <g aria-hidden>
     <path d={d} stroke="var(--line)" strokeWidth="3" fill="none" strokeDasharray="5 6" />
-    <motion.path d={d} stroke="var(--gold)" strokeWidth="3" fill="none" strokeLinecap="round"
+    <m.path d={d} stroke="var(--gold)" strokeWidth="3" fill="none" strokeLinecap="round"
       initial={false} animate={{ pathLength: progress }} transition={{ duration: 1.2 }} />
   </g>
 );
 const Note = ({ x, y, text, color = "var(--ink)" }: { x: number; y: number; text: string; color?: string }) => (
-  <motion.text key={text} x={x} y={y} fontSize="11" fontWeight={700} fill={color} textAnchor="middle" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-    style={{ paintOrder: "stroke", stroke: "var(--sand)", strokeWidth: 3 }} aria-hidden>{text}</motion.text>
+  <m.text key={text} x={x} y={y} fontSize="11" fontWeight={700} fill={color} textAnchor="middle" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+    style={{ paintOrder: "stroke", stroke: "var(--sand)", strokeWidth: 3 }} aria-hidden>{text}</m.text>
 );
 
 /* ------------------------------------------------------------------ Hijra */
@@ -88,7 +88,7 @@ function Uhud(step: number) {
       <text x="335" y="290" fontSize="11" fill="var(--muted)" textAnchor="middle" aria-hidden>جبل الرماة</text>
       <text x="200" y="505" fontSize="13" fontWeight={700} fill="var(--ink)" textAnchor="middle" aria-hidden>↓ المدينة</text>
       {step === 4 && (
-        <motion.path d="M60 250 Q40 120 200 110 Q330 105 330 190" stroke="var(--makki)" strokeWidth="2.5" fill="none" strokeDasharray="4 4"
+        <m.path d="M60 250 Q40 120 200 110 Q330 105 330 190" stroke="var(--makki)" strokeWidth="2.5" fill="none" strokeDasharray="4 4"
           initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.5 }} aria-hidden />
       )}
       {step === 2 && <Note x={300} y={210} text="لا تتركوا أماكنكم" color="var(--gold-ink)" />}
@@ -129,11 +129,11 @@ function Ahzab(step: number) {
       <Place x={200} y={360} name="المدينة" side="start" />
       {step >= 1 && (
         <g aria-hidden>
-          <motion.path d={trench} stroke="#7a5a3a" strokeWidth="7" fill="none" strokeLinecap="round" initial={step === 1 ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
+          <m.path d={trench} stroke="#7a5a3a" strokeWidth="7" fill="none" strokeLinecap="round" initial={step === 1 ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
           <text x="330" y="305" fontSize="11" fontWeight={700} fill="#7a5a3a" textAnchor="middle">الخندق</text>
         </g>
       )}
-      {step === 3 && <motion.line x1="295" y1="410" x2="270" y2="160" stroke="var(--bad)" strokeWidth="2" strokeDasharray="4 4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} aria-hidden />}
+      {step === 3 && <m.line x1="295" y1="410" x2="270" y2="160" stroke="var(--bad)" strokeWidth="2" strokeDasharray="4 4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} aria-hidden />}
       {step === 4 && (
         <g aria-hidden>
           <line x1="295" y1="410" x2="270" y2="160" stroke="var(--muted)" strokeWidth="2" strokeDasharray="4 8" />
@@ -141,7 +141,7 @@ function Ahzab(step: number) {
         </g>
       )}
       {step === 5 && Array.from({ length: 9 }, (_, i) => (
-        <motion.path key={i} d={`M${20 + (i % 3) * 30} ${60 + i * 14} q30 -10 60 0 t60 0 t60 0`} stroke="var(--madani)" strokeWidth="2" fill="none"
+        <m.path key={i} d={`M${20 + (i % 3) * 30} ${60 + i * 14} q30 -10 60 0 t60 0 t60 0`} stroke="var(--madani)" strokeWidth="2" fill="none"
           initial={{ x: -40, opacity: 0 }} animate={{ x: 220, opacity: [0, 1, 0] }} transition={{ duration: 2.2, repeat: Infinity, delay: i * 0.2 }} aria-hidden />
       ))}
       <Group step={step} n={12} color="var(--emerald)" label="المسلمون" at={[[200, 330], [200, 262], [200, 262], [200, 262], [200, 262], [200, 262], [285, 395]]} />
@@ -184,7 +184,7 @@ function Fath(step: number) {
       <Place x={245} y={378} name="مرّ الظهران" side="end" />
       <Place x={270} y={440} name="الكعبة" kind="kaaba" side="start" />
       {idols.map(([x, y], i) => (
-        <motion.circle key={i} cx={x} cy={y} r="2" fill="var(--muted)" initial={false} animate={{ opacity: step >= 5 ? 0 : 0.8, scale: step >= 5 ? 0 : 1 }}
+        <m.circle key={i} cx={x} cy={y} r="2" fill="var(--muted)" initial={false} animate={{ opacity: step >= 5 ? 0 : 0.8, scale: step >= 5 ? 0 : 1 }}
           transition={{ delay: step >= 5 ? i * 0.05 : 0 }} aria-hidden />
       ))}
       {step === 3 && Array.from({ length: 30 }, (_, i) => (

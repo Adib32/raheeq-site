@@ -1,5 +1,5 @@
 import { Flame, Target, X } from "lucide-react";
-import { toArabicDigits } from "../../data/library";
+import { countWord, toArabicDigits } from "../../data/library";
 import { bookPages, dayKey, minutesForPages, useGoal, useSeenPages } from "./progress";
 
 const CHOICES = [5, 10, 20];
@@ -7,7 +7,7 @@ const dateFmt = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long"
 const dayFmt = new Intl.DateTimeFormat("ar-EG", { weekday: "short" });
 
 /** «٥ صفحات» but «٢٠ صفحة», as Arabic counts nouns. */
-const pagesWord = (n: number) => (n >= 3 && n <= 10 ? "صفحات" : "صفحة");
+const pagesWord = (n: number) => countWord(n, "صفحة", "صفحات");
 
 const addDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
 
@@ -53,7 +53,7 @@ export function ReadingGoal() {
               <button key={n} type="button" onClick={() => setGoal(n)}
                 className="rounded-xl border border-line p-3 text-start transition-colors hover:border-gold hover:bg-gold-soft/40">
                 <span className="block font-display text-lg"><span className="num">{toArabicDigits(n)}</span> {pagesWord(n)} يومياً</span>
-                <span className="block text-xs text-muted">نحو <span className="num">{toArabicDigits(minutesForPages(n))}</span> {minutesForPages(n) <= 10 ? "دقائق" : "دقيقة"} في اليوم</span>
+                <span className="block text-xs text-muted">نحو <span className="num">{toArabicDigits(minutesForPages(n))}</span> {countWord(minutesForPages(n), "دقيقة", "دقائق")} في اليوم</span>
                 {end && <span className="mt-1 block text-xs text-gold-ink">تُنهي الكتاب في {dateFmt.format(end)}</span>}
               </button>
             );
@@ -87,7 +87,7 @@ export function ReadingGoal() {
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-display text-xl">{pct >= 1 ? "أتممت هدف اليوم" : "هدف اليوم"}</h3>
           {run > 1 && (
-            <span className="chip text-xs"><Flame size={13} className="text-gold" /> <span className="num">{toArabicDigits(run)}</span> {run <= 10 ? "أيام متتالية" : "يوماً متتالياً"}</span>
+            <span className="chip text-xs"><Flame size={13} className="text-gold" /> <span className="num">{toArabicDigits(run)}</span> {countWord(run, "يوم متتالٍ", "أيام متتالية", "يوماً متتالياً")}</span>
           )}
           <button type="button" onClick={() => setGoal(null)} className="ms-auto inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
             <X size={13} /> ألغِ الهدف
@@ -111,7 +111,7 @@ export function ReadingGoal() {
         {/* the last seven days */}
         <div className="mt-4 flex items-end gap-2" aria-label="الصفحات في آخر سبعة أيام">
           {week.map(({ d, n }) => (
-            <div key={dayKey(d)} className="flex flex-1 flex-col items-center gap-1" title={`${dayFmt.format(d)}: ${toArabicDigits(n)} صفحة`}>
+            <div key={dayKey(d)} className="flex flex-1 flex-col items-center gap-1" title={`${dayFmt.format(d)}: ${toArabicDigits(n)} ${pagesWord(n)}`}>
               <div className="flex h-12 w-full max-w-7 items-end overflow-hidden rounded bg-line/60">
                 <div className={`w-full rounded ${n >= goal ? "bg-good" : "bg-gold"}`} style={{ height: `${(n / max) * 100}%` }} />
               </div>

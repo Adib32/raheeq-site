@@ -39,5 +39,12 @@ export const normAr = (s: string) =>
     .replace(/[إأآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
     .replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
 
+/** The noun after a number, by Arabic counting rules: 3–10 take the plural («٥ صفحات»), the rest the
+ *  singular («١١ صفحة»، «١٠٠ صفحة»). `many` is the form for 11 and up when it differs, e.g. «يوماً». */
+export const countWord = (n: number, one: string, few: string, many = one) => {
+  const r = Math.abs(n) % 100;
+  return r >= 3 && r <= 10 ? few : n > 10 ? many : one;
+};
+
 export const toArabicDigits = (n: number | string) =>
   String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);

@@ -9,7 +9,7 @@ const bySlug = Object.fromEntries(
 );
 
 export const hasBookText = () => Object.keys(bySlug).length > 0;
-export const hasTextFor = (slug: string) => slug in bySlug;
+export const hasTextFor = (slug: string) => Object.hasOwn(bySlug, slug);
 export const loadText = (slug: string) => (bySlug[slug] ? bySlug[slug]() : Promise.resolve(null));
 /** Slugs that have text, in book order: the given order first, then any others. */
 export const textSlugs = (order: string[]) =>

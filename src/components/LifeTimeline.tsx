@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { book, toArabicDigits, toneVar } from "../data/library";
+import { book, countWord, toArabicDigits, toneVar } from "../data/library";
 import { useReader } from "../hooks/useReader";
 
 /** Short names for the timeline, so every name fits on the line without hovering.
@@ -77,7 +77,7 @@ export function LifeTimeline() {
                   <h3 className="flex items-baseline gap-2 text-sm font-semibold" style={{ color }}>
                     {row.label}
                     <span className="num text-xs font-normal text-muted">
-                      من العمر {toArabicDigits(row.from)} إلى {toArabicDigits(row.to)} ({toArabicDigits(row.to - row.from)} سنة)
+                      من العمر {toArabicDigits(row.from)} إلى {toArabicDigits(row.to)} ({toArabicDigits(row.to - row.from)} {countWord(row.to - row.from, "سنة", "سنوات")})
                     </span>
                   </h3>
                   <div className="relative" style={{ height }}>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useActiveStep } from "../../hooks/useInView";
 import { toArabicDigits } from "../../data/library";
 import { Tabsit } from "../../components/Tabsit";
@@ -17,11 +17,11 @@ export function Group({ at, color, n, step, label }: { at: Pos[]; color: string;
   const [x, y] = last;
   const dots = Array.from({ length: n }, (_, i) => ({ dx: (i % 5) * 7 - Math.min(n - 1, 4) * 3.5, dy: Math.floor(i / 5) * 7 - 4 }));
   return (
-    <motion.g animate={{ x, y, opacity: here ? 1 : 0 }} transition={{ type: "spring", stiffness: 40, damping: 14 }} initial={false} aria-hidden>
+    <m.g animate={{ x, y, opacity: here ? 1 : 0 }} transition={{ type: "spring", stiffness: 40, damping: 14 }} initial={false} aria-hidden>
       {dots.map((d, i) => <circle key={i} cx={d.dx} cy={d.dy} r="2.6" fill={color} />)}
       <text y={-14} fontSize="11" textAnchor="middle" fill={color} fontWeight={700}
         style={{ paintOrder: "stroke", stroke: "var(--sand)", strokeWidth: 3 }}>{label}</text>
-    </motion.g>
+    </m.g>
   );
 }
 
@@ -63,7 +63,7 @@ export function ScrollScene({ id, title, name, steps, draw }: {
         <div className="md:order-1">
           {steps.map((s, i) => (
             <div key={i} {...bind(i)} className="flex min-h-[65vh] items-center py-8 md:min-h-[85vh]">
-              <motion.div animate={{ opacity: active === i ? 1 : 0.35, scale: active === i ? 1 : 0.97 }}
+              <m.div animate={{ opacity: active === i ? 1 : 0.35, scale: active === i ? 1 : 0.97 }}
                 className={`card w-full p-6 ${active === i ? "border-gold shadow-lg" : ""}`}>
                 <div className="mb-2 flex items-center gap-2">
                   <span className="num grid h-7 w-7 place-items-center rounded-full bg-emerald text-sm text-paper">{toArabicDigits(i + 1)}</span>
@@ -71,7 +71,7 @@ export function ScrollScene({ id, title, name, steps, draw }: {
                 </div>
                 {s.figure && <p className="mb-2 font-display text-2xl text-gold">{s.figure}</p>}
                 <p className="font-body text-lg leading-9">{s.body}</p>
-              </motion.div>
+              </m.div>
             </div>
           ))}
         </div>

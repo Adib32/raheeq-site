@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useActiveStep } from "../../hooks/useInView";
 import { toArabicDigits } from "../../data/library";
 import { Tabsit } from "../../components/Tabsit";
@@ -37,11 +37,11 @@ function Group({ at, color, n, step, label }: { at: number[][]; color: string; n
   const [x, y] = at[step];
   const dots = Array.from({ length: n }, (_, i) => ({ dx: (i % 5) * 7 - 14, dy: Math.floor(i / 5) * 7 - 7 }));
   return (
-    <motion.g animate={{ x, y }} transition={{ type: "spring", stiffness: 40, damping: 14 }} initial={false}>
+    <m.g animate={{ x, y }} transition={{ type: "spring", stiffness: 40, damping: 14 }} initial={false}>
       {dots.map((d, i) => <circle key={i} cx={d.dx} cy={d.dy} r="2.6" fill={color} />)}
       <text y={-16} fontSize="12" textAnchor="middle" fill={color} fontWeight={700}
         style={{ paintOrder: "stroke", stroke: "var(--sand)", strokeWidth: 3 }}>{label}</text>
-    </motion.g>
+    </m.g>
   );
 }
 
@@ -63,7 +63,7 @@ function Scene({ step }: { step: number }) {
         <g key={i}>
           <circle cx={x} cy={y} r="6" fill="var(--paper)" stroke="var(--madani)" strokeWidth="2" />
           {step >= 4 && i > 0 && (
-            <motion.path d={`M${x - 6} ${y - 6} L${x + 6} ${y + 6} M${x + 6} ${y - 6} L${x - 6} ${y + 6}`}
+            <m.path d={`M${x - 6} ${y - 6} L${x + 6} ${y + 6} M${x + 6} ${y - 6} L${x - 6} ${y + 6}`}
               stroke="var(--bad)" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: i * 0.2 }} />
           )}
         </g>
@@ -75,9 +75,9 @@ function Scene({ step }: { step: number }) {
       ))}
       {step >= 5 && <ellipse cx="215" cy="330" rx="48" ry="16" fill="#7a5a3a" opacity={rain ? 0.35 : 0.2} />}
       {step === 6 && (
-        <motion.g initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} style={{ transformOrigin: "205px 270px" }}>
+        <m.g initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} style={{ transformOrigin: "205px 270px" }}>
           <path d="M190 270 L220 270 M205 255 L205 285 M194 259 L216 281 M216 259 L194 281" stroke="var(--gold)" strokeWidth="3" strokeLinecap="round" />
-        </motion.g>
+        </m.g>
       )}
       <Group at={caravan} color="var(--gold)" n={10} step={step} label="القافلة" />
       <Group at={muslims} color="var(--emerald)" n={10} step={step} label="المسلمون" />
@@ -109,7 +109,7 @@ export function BadrStory() {
         <div className="md:order-1">
           {steps.map((s, i) => (
             <div key={i} {...bind(i)} className="flex min-h-[65vh] items-center py-8 md:min-h-[85vh]">
-              <motion.div animate={{ opacity: active === i ? 1 : 0.35, scale: active === i ? 1 : 0.97 }}
+              <m.div animate={{ opacity: active === i ? 1 : 0.35, scale: active === i ? 1 : 0.97 }}
                 className={`card w-full p-6 ${active === i ? "border-gold shadow-lg" : ""}`}>
                 <div className="mb-2 flex items-center gap-2">
                   <span className="num grid h-7 w-7 place-items-center rounded-full bg-emerald text-sm text-paper">{toArabicDigits(i + 1)}</span>
@@ -119,7 +119,7 @@ export function BadrStory() {
                 <p className="font-body text-lg leading-9">{s.body}</p>
                 {i === 3 && <VerseNote refText="الأنفال: ٤٢" text="إِذْ أَنتُم بِٱلْعُدْوَةِ ٱلدُّنْيَا وَهُم بِٱلْعُدْوَةِ ٱلْقُصْوَىٰ وَٱلرَّكْبُ أَسْفَلَ مِنكُمْ" />}
                 {i === 5 && <VerseNote refText="الأنفال: ١١" text="وَيُنَزِّلُ عَلَيْكُم مِّنَ ٱلسَّمَآءِ مَآءً لِّيُطَهِّرَكُم بِهِۦ" />}
-              </motion.div>
+              </m.div>
             </div>
           ))}
         </div>

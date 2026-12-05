@@ -3,7 +3,9 @@ import { EventCard } from "../components/EventCard";
 import { book, eventBySlug, toArabicDigits } from "../data/library";
 import { useReader } from "../hooks/useReader";
 
+import { usePageTitle } from "../hooks/usePageTitle";
 export default function SavedPage() {
+  usePageTitle("محفوظاتي");
   const r = useReader();
   const saved = r.saved.map((s) => eventBySlug(s)).filter((e) => e != null);
   const noted = Object.keys(r.notes).map((s) => eventBySlug(s)).filter((e) => e != null);

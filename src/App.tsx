@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { MotionConfig } from "motion/react";
+import { LazyMotion, MotionConfig } from "motion/react";
 import { Layout } from "./components/Layout";
 import Home from "./pages/Home";
 
@@ -13,12 +13,15 @@ const PracticePage = lazy(() => import("./pages/PracticePage"));
 const PeoplePage = lazy(() => import("./pages/PeoplePage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const motionFeatures = () => import("./motionFeatures").then((r) => r.default);
 // Text review screen: only in `npm run dev` with the book text present; dropped from builds.
 const ReviewPage = import.meta.env.DEV && __BOOK_TEXT__ ? lazy(() => import("./pages/ReviewPage")) : null;
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    // strict: a stray full <motion.*> component would pull the whole animation engine back into the main bundle
+    <LazyMotion features={motionFeatures} strict>
+      <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <Suspense fallback={<div className="min-h-[60vh]" />}>
           <Routes>
@@ -38,6 +41,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </BrowserRouter>
-    </MotionConfig>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

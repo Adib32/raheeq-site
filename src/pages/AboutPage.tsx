@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { book, toArabicDigits } from "../data/library";
 import { BookText } from "../features/reader/BookText";
 import type { BookPart } from "../data/types";
 
+import { usePageTitle } from "../hooks/usePageTitle";
 /** «عن الكتاب»: the book's details, how the site is built, and the parts of the
  *  book outside the chapters (opening words, references) with their own text. */
 /** One part of the book outside the stations (a component of its own, so a re-render keeps opened texts open). */
@@ -16,6 +17,7 @@ const Part = ({ p }: { p: BookPart }) => (
 );
 
 export default function AboutPage() {
+  usePageTitle("عن الكتاب");
   const { hash } = useLocation();
   const { meta, eras, events, parts } = book;
   const opening = parts.filter((p) => p.pages[0] < events[0].pages[0]);
@@ -33,7 +35,7 @@ export default function AboutPage() {
     <>
       <header className="pattern relative border-b border-line bg-paper">
         <div className="gutter mx-auto max-w-4xl py-14">
-          <motion.span initial={{ width: 0 }} animate={{ width: 64 }} className="mb-4 block h-1.5 rounded-full bg-gold" />
+          <m.span initial={{ width: 0 }} animate={{ width: 64 }} className="mb-4 block h-1.5 rounded-full bg-gold" />
           <p className="text-sm text-muted">عن الكتاب</p>
           <h1 className="font-display text-4xl sm:text-5xl">{meta.title}</h1>
           <p className="mt-3 font-body text-xl leading-9 text-muted">{meta.subtitle}</p>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { BookOpen, Bookmark, Map, Menu, Repeat, Users, Monitor, Moon, Search, Sun, Type, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { usePrefs, type ThemeChoice } from "../hooks/usePrefs";
 import { book } from "../data/library";
 
@@ -50,7 +50,7 @@ export function Header() {
             <IconBtn label="حجم الخط" onClick={() => setType((v) => !v)} pressed={type}><Type size={19} /></IconBtn>
             <AnimatePresence>
               {type && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
                   className="card absolute end-0 top-12 w-64 p-4 shadow-xl"
                 >
@@ -59,7 +59,7 @@ export function Header() {
                   <Stepper label="تباعد الأسطر" value={prefs.leading} min={1.7} max={2.6} step={0.15}
                     onChange={prefs.setLeading} show={prefs.leading.toFixed(2)} />
                   <p className="prose-ar mt-2 rounded-xl bg-bg p-3 text-ink">بسم الله الرحمن الرحيم</p>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
@@ -74,7 +74,7 @@ export function Header() {
 
       <AnimatePresence>
         {menu && (
-          <motion.nav
+          <m.nav
             initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             className="gutter overflow-hidden border-t border-line lg:hidden"
           >
@@ -93,7 +93,7 @@ export function Header() {
                 <ThemeIcon size={17} /> المظهر: {themeLabel[prefs.theme]}
               </button>
             </div>
-          </motion.nav>
+          </m.nav>
         )}
       </AnimatePresence>
     </header>

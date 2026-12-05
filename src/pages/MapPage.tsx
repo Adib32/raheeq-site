@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { MapPin } from "lucide-react";
 import { SiraMap, routes } from "../features/map/SiraMap";
 import { book } from "../data/library";
 import { placeById, places } from "../data/books/raheeq";
 import type { PlaceId } from "../data/types";
 
+import { usePageTitle } from "../hooks/usePageTitle";
 export default function MapPage() {
+  usePageTitle("خريطة السيرة");
   const [params] = useSearchParams();
   const asked = params.get("place") as PlaceId | null;
-  const [sel, setSel] = useState<PlaceId | null>(asked && asked in placeById ? asked : "makkah");
+  const [sel, setSel] = useState<PlaceId | null>(asked && Object.hasOwn(placeById, asked) ? asked : "makkah");
   const [route, setRoute] = useState<keyof typeof routes | undefined>("hijra");
   const p = sel ? placeById[sel] : null;
   const evs = sel ? book.events.filter((e) => e.place === sel) : [];
@@ -36,7 +38,7 @@ export default function MapPage() {
         <aside className="md:sticky md:top-24 md:self-start">
           <AnimatePresence mode="wait">
             {p && (
-              <motion.div key={p.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card p-6">
+              <m.div key={p.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card p-6">
                 <h2 className="flex items-center gap-2 font-display text-2xl"><MapPin className="text-gold" /> {p.name}</h2>
                 <p className="mt-2 font-body text-lg leading-9 text-muted">{p.note}</p>
                 {evs.length > 0 && (
@@ -54,7 +56,7 @@ export default function MapPage() {
                     </ul>
                   </>
                 )}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
           <div className="mt-4 flex flex-wrap gap-1.5">

@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { Check, Compass, Flag } from "lucide-react";
 import { Quiz } from "../components/Quiz";
 import { useReader } from "../hooks/useReader";
@@ -10,12 +10,14 @@ import { book, eraById, eventsOfEra, toArabicDigits, toneVar } from "../data/lib
 import type { PlaceId } from "../data/types";
 import NotFound from "./NotFound";
 
+import { NOT_FOUND_TITLE, usePageTitle } from "../hooks/usePageTitle";
 /** One part of the journey. It opens with what the part covers and the reader's progress,
  *  and closes with a review: the lesson of each station, its order in time, and one question per station. */
 export default function EraPage() {
   const { id } = useParams();
   const r = useReader();
   const era = eraById(id);
+  usePageTitle(era ? era.title : NOT_FOUND_TITLE);
   if (!era) return <NotFound />;
   const evs = eventsOfEra(era.id);
   const start = book.events.findIndex((e) => e.era === era.id);
@@ -31,7 +33,7 @@ export default function EraPage() {
     <>
       <header className="pattern relative border-b border-line bg-paper">
         <div className="gutter mx-auto max-w-6xl py-14">
-          <motion.span initial={{ width: 0 }} animate={{ width: 64 }} className="mb-4 block h-1.5 rounded-full"
+          <m.span initial={{ width: 0 }} animate={{ width: 64 }} className="mb-4 block h-1.5 rounded-full"
             style={{ background: toneVar(era.tone) }} />
           <p className="text-sm text-muted">القسم {"الأول الثاني الثالث الرابع الخامس".split(" ")[i]} {era.span && `· ${era.span}`}</p>
           <h1 className="font-display text-4xl sm:text-5xl">{era.title}</h1>

@@ -1,4 +1,4 @@
-import { book } from "../../data/library";
+import { book, countWord } from "../../data/library";
 import { useStored } from "../../hooks/useStored";
 
 /** Real reading progress, in printed pages. A page counts once its paragraphs have stayed on screen
@@ -17,8 +17,10 @@ const WORDS_PER_MINUTE = 150;
 export const minutesForPages = (n: number) => Math.round((n * WORDS_PER_PAGE) / WORDS_PER_MINUTE);
 
 /** Spoken length: «نحو ٤٠ دقيقة» or «نحو ١٣ ساعة» (whole hours above two hours). */
-export const durationText = (min: number) =>
-  min < 120 ? { n: Math.max(1, min), unit: "دقيقة" } : { n: Math.round(min / 60), unit: "ساعة" };
+export const durationText = (min: number) => {
+  const n = min < 120 ? Math.max(1, min) : Math.round(min / 60);
+  return { n, unit: min < 120 ? countWord(n, "دقيقة", "دقائق") : countWord(n, "ساعة", "ساعات") };
+};
 
 /** Local calendar day, e.g. «2026-11-29». */
 export const dayKey = (d = new Date()) =>
